@@ -3,6 +3,7 @@ import Image from "next/image";
 import { notFound } from "next/navigation";
 import { cache } from "react";
 import { PlayButton } from "@/components/player/PlayButton";
+import { ReadMarker } from "@/components/analytics/ReadMarker";
 import { CdsBody } from "@/components/story/CdsBody";
 import config from "@payload-config";
 import { getPayload } from "payload";
@@ -65,6 +66,7 @@ export default async function NprStoryPage({ params }: PageProps<"/npr/[id]">) {
       <section className="px-[clamp(20px,4vw,60px)] pt-10">
         <div className="mx-auto max-w-[1320px]">
           <CdsBody blocks={s.body} className="story-body max-w-[720px] text-[19px] leading-[1.6]" />
+          <ReadMarker section="npr" source="npr" />
           <p className="mt-12 max-w-[720px] border-t border-rule pt-6 font-mono text-xs text-ink-soft">
             This story was published by NPR.{" "}
             <a href={s.canonicalUrl} className="underline underline-offset-4" target="_blank" rel="noreferrer">

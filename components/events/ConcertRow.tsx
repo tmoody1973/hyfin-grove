@@ -40,6 +40,7 @@ export function ConcertRow({ concert: c, label }: { concert: Concert; label?: st
       {tickets && (
         <a
           href={tickets}
+          data-ticket={c.artist}
           target="_blank"
           rel="noopener noreferrer"
           className="col-start-2 inline-flex min-h-11 items-center justify-self-start bg-[#ff0040] px-4 font-mono text-xs font-semibold uppercase tracking-[0.1em] text-black hover:bg-white sm:col-start-3"

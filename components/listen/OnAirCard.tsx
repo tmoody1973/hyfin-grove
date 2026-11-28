@@ -26,7 +26,7 @@ export function OnAirCard({ initial, onNow }: { initial: Play | null; onNow: str
         <h2 className="mt-2 break-words font-display text-[clamp(32px,4vw,52px)] uppercase leading-[0.9]">{play?.title ?? "HYFIN"}</h2>
         {play && <p className="mt-2 text-lg">{play.artist}</p>}
         <div className="mt-4 flex flex-wrap gap-2.5">
-          <Button onClick={() => start({ kind: "live" })} className="inline-flex min-h-11 items-center bg-[#ff0040] px-4 font-mono text-xs font-semibold uppercase tracking-[0.1em] text-black focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#00ff9f]">
+          <Button onClick={() => start({ kind: "live", from: "on-air-card" })} className="inline-flex min-h-11 items-center bg-[#ff0040] px-4 font-mono text-xs font-semibold uppercase tracking-[0.1em] text-black focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#00ff9f]">
             Listen live
           </Button>
           {play?.spotifyTrackId && <a className={outline} href={`https://open.spotify.com/track/${play.spotifyTrackId}`}>Spotify</a>}

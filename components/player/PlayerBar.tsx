@@ -21,7 +21,7 @@ export function PlayerBar() {
   const toggle = () => {
     if (isPlaying) pause();
     else if (state.status === "paused") resume();
-    else play(state.source);
+    else play(state.source.kind === "live" ? { kind: "live", from: "header-player" } : state.source);
   };
 
   return (
@@ -58,7 +58,7 @@ export function PlayerBar() {
 
         {isStory && (
           <Button
-            onClick={() => play({ kind: "live" })}
+            onClick={() => play({ kind: "live", from: "header-player" })}
             className="inline-flex min-h-11 items-center gap-2 border border-[#ff0040] px-3.5 font-mono text-xs font-semibold uppercase tracking-[0.08em] text-[#ff0040] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#00ff9f]"
           >
             <span aria-hidden="true" className="size-2 bg-[#ff0040]" />

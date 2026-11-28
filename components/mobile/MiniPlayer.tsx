@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { usePlayer } from "@/components/player/PlayerProvider";
 import { eventPath } from "@/lib/events/links";
+import { useListenAnalytics } from "@/components/analytics/useListenAnalytics";
 import { useMediaSession } from "./useMediaSession";
 import { useOnAir } from "./useOnAir";
 
@@ -14,11 +15,12 @@ import { useOnAir } from "./useOnAir";
 export function MiniPlayer() {
   const player = usePlayer();
   const { state, play, pause, resume } = player;
-  const { song, host } = useOnAir();
+  const { song, host, show: showName } = useOnAir();
   useMediaSession(player, song, host);
+  useListenAnalytics(player, showName);
   const isPlaying = state.status === "playing" || state.status === "loading";
   const story = state.source.kind === "story" ? state.source : null;
-  const toggle = () => (isPlaying ? pause() : state.status === "paused" ? resume() : play(state.source));
+  const toggle = () => (isPlaying ? pause() : state.status === "paused" ? resume() : play(state.source.kind === "live" ? { kind: "live", from: "phone-player" } : state.source));
   const show = !story ? song?.liveEvent : null;
 
   return (
@@ -44,7 +46,7 @@ export function MiniPlayer() {
         {!story && host && <span className="truncate font-mono text-[11px] text-[#b8b8b8]">{host}</span>}
       </div>
       {story ? (
-        <button type="button" onClick={() => play({ kind: "live" })} className="inline-flex h-11 shrink-0 items-center gap-1.5 border border-[#ff0040] px-3 font-mono text-[11px] font-semibold uppercase tracking-[0.08em]">
+        <button type="button" onClick={() => play({ kind: "live", from: "phone-player" })} className="inline-flex h-11 shrink-0 items-center gap-1.5 border border-[#ff0040] px-3 font-mono text-[11px] font-semibold uppercase tracking-[0.08em]">
           <span aria-hidden className="size-[7px] bg-[#ff0040]" />
           Live
         </button>

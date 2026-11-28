@@ -1,5 +1,6 @@
 import type { Metadata, Viewport } from "next";
 import { ServiceWorker } from "@/components/pwa/ServiceWorker";
+import { SiteAnalytics } from "@/components/analytics/SiteAnalytics";
 import { MobileShell } from "@/components/mobile/MobileShell";
 import { TopBar } from "@/components/mobile/TopBar";
 import { SearchPanel } from "@/components/search/SearchPanel";
@@ -117,6 +118,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
           </footer>
           <MobileShell />
           <ServiceWorker />
+          <SiteAnalytics />
         </PlayerProvider>
       </body>
     </html>

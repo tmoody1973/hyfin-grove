@@ -3,6 +3,7 @@
 import { useActionState, useId } from "react";
 import { subscribe, type SignupState } from "@/app/(frontend)/newsletter/actions";
 import { Turnstile } from "@/components/forms/Turnstile";
+import { UtmFields } from "./UtmFields";
 import { HONEYPOT } from "@/lib/forms/submit";
 import type { Placement } from "@/lib/newsletter/mailchimp";
 
@@ -29,6 +30,7 @@ export function SignupBox({ placement, withName = false, button = "Subscribe", a
     // A new error rebuilds the form (key), which also mounts a fresh Turnstile token (they're single-use).
     <form key={err ? err.at : "fresh"} action={action} className="flex flex-col gap-3" noValidate>
       <input type="hidden" name="placement" value={placement} />
+      <UtmFields />
       <div aria-hidden="true" className="absolute left-[-10000px] h-px w-px overflow-hidden">
         <label>Company website<input name={HONEYPOT} tabIndex={-1} autoComplete="off" /></label>
       </div>

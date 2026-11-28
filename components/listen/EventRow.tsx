@@ -29,6 +29,7 @@ export function EventRow({ event, artist, fallbackArt }: { event: LiveEvent; art
       {tickets && (
         <a
           href={tickets}
+          data-ticket={event.title ?? `${artist} live`}
           target="_blank"
           rel="noopener noreferrer"
           className="inline-flex min-h-11 shrink-0 items-center bg-[#ff0040] px-4 font-mono text-xs font-semibold uppercase tracking-[0.1em] text-black hover:bg-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#00ff9f]"

@@ -3,6 +3,8 @@
 import config from "@payload-config";
 import { headers } from "next/headers";
 import { redirect } from "next/navigation";
+import { after } from "next/server";
+import { trackServer } from "@/lib/analytics/server";
 import { getPayload } from "payload";
 import { cleanSubmission, HONEYPOT, type FormField } from "@/lib/forms/submit";
 import { createRateLimiter } from "@/lib/forms/rateLimit";
@@ -50,6 +52,8 @@ export async function submitForm(_prev: FormState, fd: FormData): Promise<FormSt
     payload.logger.error(`[forms] submission to form ${formId} failed: ${err instanceof Error ? err.message : String(err)}`);
     return { status: "error", at: Date.now(), message: "Couldn't send it. Try again in a minute.", values };
   }
+  const submitted = form.title ? form.title.slice(0, 100) : `form ${formId}`;
+  after(() => trackServer("Form Submitted", { form: submitted }, h)); // decision 021
   const url = form.confirmationType === "redirect" ? form.redirect?.url : null;
   if (url && /^(\/(?!\/)|https:\/\/)/.test(url)) redirect(url);
   return { status: "sent" };

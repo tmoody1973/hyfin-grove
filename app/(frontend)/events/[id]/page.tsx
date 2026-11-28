@@ -137,7 +137,7 @@ export default async function EventPage({ params }: PageProps<"/events/[id]">) {
             <p className="mt-5 font-mono text-xs uppercase tracking-[0.1em] text-[#ff0040]">In rotation on HYFIN · {c.playCount} {c.playCount === 1 ? "play" : "plays"} in the last 30 days</p>
           )}
           {tickets && (
-            <a href={tickets} target="_blank" rel="noopener noreferrer" className="mt-6 inline-flex min-h-12 items-center bg-[#ff0040] px-6 font-mono text-sm font-semibold uppercase tracking-[0.1em] text-black hover:bg-white">
+            <a href={tickets} data-ticket={c.artist} data-track-from="event-page" target="_blank" rel="noopener noreferrer" className="mt-6 inline-flex min-h-12 items-center bg-[#ff0040] px-6 font-mono text-sm font-semibold uppercase tracking-[0.1em] text-black hover:bg-white">
               Get tickets
             </a>
           )}

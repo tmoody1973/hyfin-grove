@@ -1,5 +1,6 @@
 /** One source at a time: the HYFIN live stream, or one story's audio. */
-export type Source = { kind: "live" } | { kind: "story"; url: string; title: string; href: string };
+/** `from`: which button started the live stream, for Listen Start (decision 021). */
+export type Source = { kind: "live"; from?: string } | { kind: "story"; url: string; title: string; href: string };
 
 type PlayerStatus = "idle" | "loading" | "playing" | "paused" | "error";
 export type PlayerState = { source: Source; status: PlayerStatus; error: string | null };
