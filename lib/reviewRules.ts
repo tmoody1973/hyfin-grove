@@ -4,7 +4,7 @@ import { CATEGORY_REVIEW_THRESHOLD } from "./sorting/thresholds";
 
 /** The 18-month line for "recent" posts Tarik reviews (design: Review). */
 export const RECENT_SINCE = "2025-05-18";
-export const TOP_TRAFFIC = 100;
+const TOP_TRAFFIC = 100;
 export const DEFAULT_VIEWS_CSV = "docs/Pages_and_screens_Page_path_and_screen_class.csv";
 
 export type ReviewReason = "low-confidence" | "top-traffic" | "recent";

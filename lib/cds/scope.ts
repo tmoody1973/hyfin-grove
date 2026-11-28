@@ -21,7 +21,7 @@ export const defaultBylineFor = (collectionIds: string[]): string | null =>
   collectionIds.map((id) => (Object.hasOwn(SERIES_DEFAULT_BYLINE, id) ? SERIES_DEFAULT_BYLINE[id] : null)).find(Boolean) ?? null;
 
 /** HYFIN series. DJ Takeover (g-s921-1281) is not HYFIN; it syncs only if an editor tags a story HYFIN. */
-export const SERIES_MAP: Readonly<Record<string, ShowMapping>> = {
+const SERIES_MAP: Readonly<Record<string, ShowMapping>> = {
   "g-s921-13049": { category: "music", showSlug: "ladies-first", showName: "Ladies First" }, // also a podcast
   "g-s921-8151": { category: "music", showSlug: "in-the-mix", showName: "In The Mix" },
   "g-s921-3487": { category: "music", showSlug: "la-alternativa", showName: "La Alternativa" },

@@ -6,7 +6,6 @@ import { isCategory, tagDescription, type Category } from "../taxonomy";
 import type { JevQuestion, JevResponse } from "./jev";
 
 import { CATEGORY_REVIEW_THRESHOLD } from "./thresholds";
-export { CATEGORY_REVIEW_THRESHOLD };
 /** A tag needs at least this probability, and only the strongest MAX_TAGS are kept (first import gave ~3.4 tags/post). */
 export const TAG_THRESHOLD = 0.7;
 export const MAX_TAGS = 2;

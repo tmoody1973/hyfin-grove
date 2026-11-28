@@ -9,7 +9,7 @@ export function isAuthorizedCron(header: string | null, secret: string | undefin
 }
 
 /** The sync runs every 15 minutes; an hour without a success means it has stopped. */
-export const STALE_AFTER_MS = 60 * 60 * 1000;
+const STALE_AFTER_MS = 60 * 60 * 1000;
 
 export function healthOf(status: { lastSuccessAt?: string | null; lastError?: string | null }, now: Date) {
   const lastSuccessAt = status.lastSuccessAt ?? null;

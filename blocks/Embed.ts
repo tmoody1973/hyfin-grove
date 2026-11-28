@@ -9,7 +9,7 @@ const PROVIDERS: EmbedProvider[] = [
 const providerFromUrl = ({ siblingData }: { siblingData?: unknown }) =>
   embedFromUrl(String((siblingData as { url?: unknown })?.url ?? ""))?.provider ?? null;
 
-export const SUPPORTED_EMBEDS_MESSAGE =
+const SUPPORTED_EMBEDS_MESSAGE =
   "Not a supported embed. Use the link from the provider's Embed option (YouTube, Spotify, Spreaker, NPR, PRX, Bandcamp, Odesli, Apple, SoundCloud, Mixcloud), or a YouTube, Spotify, Instagram, X or TikTok share link.";
 
 /** A player or social post inside a story. The URL is checked against the allowlist on save and again when drawn. */

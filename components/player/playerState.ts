@@ -1,7 +1,7 @@
 /** One source at a time: the HYFIN live stream, or one story's audio. */
 export type Source = { kind: "live" } | { kind: "story"; url: string; title: string; href: string };
 
-export type PlayerStatus = "idle" | "loading" | "playing" | "paused" | "error";
+type PlayerStatus = "idle" | "loading" | "playing" | "paused" | "error";
 export type PlayerState = { source: Source; status: PlayerStatus; error: string | null };
 
 export type PlayerAction =

@@ -4,8 +4,8 @@
  * "We never sell your address" matches radiomilwaukee.org/privacy-policy ("We will not sell or share personal
  * information…", read 2026-11-20).
  */
-export type Channel = "red" | "green" | "blue" | "white";
-export type Reason = { channel: Channel; title: string; body: string };
+type Channel = "red" | "green" | "blue" | "white";
+type Reason = { channel: Channel; title: string; body: string };
 export type NewsletterContent = {
   eyebrow: string;
   headline: string;

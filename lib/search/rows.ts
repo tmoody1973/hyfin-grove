@@ -17,7 +17,7 @@ const join = (...parts: unknown[]) => parts.map(str).filter(Boolean).join(" · "
 
 const ENTITIES: Record<string, string> = { amp: "&", lt: "<", gt: ">", quot: '"', "#39": "'", "#x27": "'", nbsp: " " };
 /** HTML to plain text by pattern (no HTML parser: jsdom in the live server took production down on 2026-11-18). */
-export const htmlText = (html: string) =>
+const htmlText = (html: string) =>
   html.replace(/<[^>]+>/g, " ").replace(/&(amp|lt|gt|quot|#39|#x27|nbsp);/g, (_, e: string) => ENTITIES[e]).replace(/[ \t]+/g, " ").trim();
 
 /** Plain text from Payload rich text (Lexical JSON): paragraphs on their own lines, only text nodes kept. */
