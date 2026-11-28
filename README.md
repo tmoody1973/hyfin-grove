@@ -129,6 +129,8 @@ Re-run tools: `pnpm import:wp --slug <slug>` for one post, `--all --refresh` to 
 - **The event list** lives in `lib/analytics/events.ts`, and the rules sit next to it in `lib/analytics/`.
 - **To add a ticket link,** give it `data-ticket="<event name>"`. Links to /support and to Spotify or Apple Music are picked up automatically.
 - **Testing:** `e2e/analytics.spec.ts` checks, on every preview deployment, that one page view is sent per load, with no search words.
+- **On Vercel, the script loads from a random path** (e.g. `/183b13310b95eb12/script.js`), not `/_vercel/insights/`, so ad blockers don't recognize it.
+- **Automated browsers send nothing:** Vercel's script skips visits with `navigator.webdriver` set, so bots and test runs don't count.
 - **Not the official listening count:** that's the stream host's and Nielsen's.
 - **Not the record of money:** that's Funraise.
 

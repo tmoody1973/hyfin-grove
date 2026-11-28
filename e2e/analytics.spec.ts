@@ -18,7 +18,10 @@ type Sent = { o?: string; en?: string; ed?: Record<string, unknown> };
 const sent = (page: Page, kind: "view" | "event"): Sent[] => {
   const out: Sent[] = [];
   page.on("request", (r) => {
-    if (!r.url().includes(`/_vercel/insights/${kind}`)) return;
+    // On Vercel the script lives under a random path (e.g. /183b13310b95eb12/view, so ad blockers can't spot it), not
+    // the documented /_vercel/insights/: match a POST to this site ending in /view or /event.
+    const url = new URL(r.url());
+    if (r.method() !== "POST" || url.origin !== new URL(page.url() || r.url()).origin || !url.pathname.endsWith(`/${kind}`)) return;
     try {
       out.push(JSON.parse(r.postData() ?? "{}") as Sent);
     } catch {
