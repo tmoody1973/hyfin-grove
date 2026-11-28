@@ -8,7 +8,7 @@ const ID_BATCH = 50; // an ids query still pages: without limit, CDS returns onl
 const PREMIUM_PROFILE = "/v1/profiles/has-premium-audio";
 
 async function cdsGet(params: URLSearchParams, token: string, fetchImpl: typeof fetch): Promise<CdsDocument[]> {
-  const res = await fetchImpl(`${CDS_BASE}?${params}`, { headers: { Authorization: `Bearer ${token}` }, cache: "no-store" });
+  const res = await fetchImpl(`${CDS_BASE}?${params}`, { headers: { Authorization: `Bearer ${token}` }, cache: "no-store", signal: AbortSignal.timeout(10_000) });
   if (!res.ok) throw new Error(`CDS request failed: ${res.status} ${res.statusText}`);
   return ((await res.json()) as { resources?: CdsDocument[] }).resources ?? [];
 }

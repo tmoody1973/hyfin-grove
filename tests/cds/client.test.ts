@@ -17,6 +17,14 @@ describe("CDS client", () => {
   it("fails loudly on an error status", async () => {
     await expect(fetchScopedDocuments("t", vi.fn().mockResolvedValue(new Response("no", { status: 401 })))).rejects.toThrow(/401/);
   });
+  it("gives every request a timeout, so one stalled call cannot hold the 15-minute cron", async () => {
+    const timeout = vi.spyOn(AbortSignal, "timeout");
+    const fetchImpl = vi.fn().mockResolvedValue(page([]));
+    await fetchScopedDocuments("t", fetchImpl);
+    expect(timeout).toHaveBeenCalledWith(10_000);
+    expect(fetchImpl.mock.calls[0][1].signal).toBeInstanceOf(AbortSignal);
+    timeout.mockRestore();
+  });
   it("reports which stored ids CDS still has", async () => {
     const still = await fetchByIds("t", ["a", "b"], vi.fn().mockResolvedValue(page(["a"])));
     expect([...still]).toEqual(["a"]);
