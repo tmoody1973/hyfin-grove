@@ -1,6 +1,9 @@
 "use server";
 
 import { headers } from "next/headers";
+import { after } from "next/server";
+import { trackServer } from "@/lib/analytics/server";
+import { utmFromSearch } from "@/lib/analytics/utm";
 import { cleanSubmission, HONEYPOT } from "@/lib/forms/submit";
 import { createRateLimiter } from "@/lib/forms/rateLimit";
 import { verifyTurnstile } from "@/lib/forms/turnstile";
@@ -27,7 +30,8 @@ export async function subscribe(_prev: SignupState, fd: FormData): Promise<Signu
   const firstName = String(fd.get("firstName") ?? "");
   const again = (message: string, extra: Partial<Extract<SignupState, { status: "error" }>> = {}): SignupState => ({ status: "error", at: Date.now(), message, email, firstName, ...extra });
 
-  const ip = (await headers()).get("x-forwarded-for")?.split(",")[0]?.trim() || null;
+  const h = await headers();
+  const ip = h.get("x-forwarded-for")?.split(",")[0]?.trim() || null;
   if (!allow(`${ip ?? "unknown"}|newsletter`)) return again("Too many tries. Wait a minute and try again.");
   if (!(await verifyTurnstile(String(fd.get("cf-turnstile-response") ?? ""), ip, { secret: process.env.TURNSTILE_SECRET_KEY }))) {
     return again("We couldn't confirm you're a person. Try again.");
@@ -42,7 +46,13 @@ export async function subscribe(_prev: SignupState, fd: FormData): Promise<Signu
     { email: value("email"), firstName: value("firstName"), tags: ["hyfin-site", `signup:${placement}`] },
     { apiKey: process.env.MAILCHIMP_API_KEY, audienceId: process.env.MAILCHIMP_AUDIENCE_ID },
   );
-  if (typeof result === "string") return { status: "done", kind: result };
+  if (typeof result === "string") {
+    // The conversion, recorded on the server after the reply (decision 021); the campaign tags came from the page.
+    const utm = utmFromSearch(new URLSearchParams({ utm_source: String(fd.get("utm_source") ?? ""), utm_campaign: String(fd.get("utm_campaign") ?? "") }).toString()) ?? {};
+    const outcome = result === "pending" ? "new" : result === "already" ? "already" : "resubscribe";
+    after(() => trackServer("Newsletter Signup", { from: placement, result: outcome, ...utm }, h));
+    return { status: "done", kind: result };
+  }
   switch (result.error) {
     case "invalid":
       return again("Mailchimp can't send to that address. Check it and try again.");

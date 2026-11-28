@@ -2,7 +2,9 @@
 
 import { useCallback, useEffect, useReducer, useRef } from "react";
 import { usePlayer } from "@/components/player/PlayerProvider";
-import { thankYouName, type Plan } from "@/lib/support";
+import { trackEvent } from "@/lib/analytics/events";
+import { currentUtm } from "@/lib/analytics/utm";
+import { giftAmount, planFrequency, thankYouName, type Plan } from "@/lib/support";
 import { planForSuccess, type SupportContent } from "@/lib/supportContent";
 import { supportReducer, type SupportState } from "@/lib/supportFlow";
 import { Funraise } from "./Funraise";
@@ -57,6 +59,9 @@ function Card({ ch, color, title, sub, perks, featured, children }: { ch: string
  * over it; a finished gift turns the panel into "Signal received". `initial` is for screenshots outside production.
  */
 /** Only the parts this section shows travel to the browser. */
+/** A plan as analytics reports it: its price label (plans set in the admin have ids like member-0), tier, frequency. */
+const gift = (p: Plan) => ({ plan: p.price, tier: p.tier, frequency: planFrequency(p) });
+
 export type WaysInContent = Pick<SupportContent, "share" | "member" | "hyfin100" | "plans" | "thanks">;
 
 export function WaysIn({ content, initial }: { content: WaysInContent; initial?: SupportState }) {
@@ -75,7 +80,9 @@ export function WaysIn({ content, initial }: { content: WaysInContent; initial?:
   const onSuccess = useCallback(
     (formId: number, data: unknown) => {
       const plan = planForSuccess(plans, formId, picked.current);
-      if (plan) dispatch({ type: "succeeded", plan: plan.id, name: thankYouName(data) });
+      if (!plan) return;
+      trackEvent("Donation Complete", { ...gift(plan), amount: giftAmount(data, plan), ...currentUtm() });
+      dispatch({ type: "succeeded", plan: plan.id, name: thankYouName(data) });
     },
     [plans],
   );
@@ -89,7 +96,10 @@ export function WaysIn({ content, initial }: { content: WaysInContent; initial?:
     (state.step === "choose" ? sectionHeading : heading).current?.focus();
   }, [state]);
 
-  const pick = (plan: Plan) => () => dispatch({ type: "pick", plan: plan.id });
+  const pick = (plan: Plan) => () => {
+    trackEvent("Donate Start", gift(plan));
+    dispatch({ type: "pick", plan: plan.id });
+  };
   const toShare = () => document.getElementById("share")?.scrollIntoView({ behavior: "smooth" });
   const plan = state.step === "choose" ? null : (plans.find((p) => p.id === state.plan) ?? null);
   const tier = (t: Plan["tier"]) => plans.filter((p) => p.tier === t);
@@ -170,7 +180,7 @@ export function WaysIn({ content, initial }: { content: WaysInContent; initial?:
             {content.thanks.fulfillmentLine ? ` ${content.thanks.fulfillmentLine}` : ""}
           </p>
           <div className="flex flex-wrap gap-3 pt-2">
-            <button type="button" onClick={() => play({ kind: "live" })} className="sg-btn inline-flex min-h-12 items-center bg-white px-[22px] font-mono text-[13px] font-semibold uppercase tracking-[0.08em] text-black">
+            <button type="button" onClick={() => play({ kind: "live", from: "support-page" })} className="sg-btn inline-flex min-h-12 items-center bg-white px-[22px] font-mono text-[13px] font-semibold uppercase tracking-[0.08em] text-black">
               Listen live
             </button>
             <button type="button" onClick={toShare} className="inline-flex min-h-12 items-center border border-white px-[22px] font-mono text-[13px] font-semibold uppercase tracking-[0.08em]">

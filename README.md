@@ -108,6 +108,30 @@ Run once on 2026-11-18 from the hyfin.org REST API ([decision 003](docs/decision
 
 Re-run tools: `pnpm import:wp --slug <slug>` for one post, `--all --refresh` to re-import (reviewed posts keep their category and tags).
 
+## Analytics (decision 021)
+
+**Vercel Web Analytics** (Pro + Web Analytics Plus): page views and these custom events. There are no cookies and no personal data. Staff pages (`/admin`, `/staff`, `/api`) aren't counted, and page addresses keep only `utm_` tags, so search words never leave the site.
+
+| Goal | Event | Properties | Fires when |
+|---|---|---|---|
+| Listening | Listen Start | show, from, app | the live stream starts (a pause under a minute continues the same listen) |
+| | Listen 5 Min / Listen 30 Min | show, from, app | that much continuous play |
+| Membership | Support Click | from | a link to /support |
+| | Donate Start | plan, tier, frequency | a plan is picked on /support |
+| | Donation Complete | plan, tier, frequency, amount, utm_source, utm_campaign | Funraise reports a gift |
+| | Newsletter Signup (server) | from, result, utm_source, utm_campaign | Mailchimp accepts the address |
+| Journalism | Story Read | section, source | the end of a story comes into view after 10 s or more |
+| Music | Song Link Click | service, from | a Spotify or Apple Music link |
+| Community | Ticket Click | event, from | a ticket link (`data-ticket`) |
+| | Form Submitted (server) | form | a Form Builder form is saved |
+| App | App Opened | platform | the installed app opens (once per visit) |
+
+- **The event list** lives in `lib/analytics/events.ts`, and the rules sit next to it in `lib/analytics/`.
+- **To add a ticket link,** give it `data-ticket="<event name>"`. Links to /support and to Spotify or Apple Music are picked up automatically.
+- **Testing:** `e2e/analytics.spec.ts` checks, on every preview deployment, that one page view is sent per load, with no search words.
+- **Not the official listening count:** that's the stream host's and Nielsen's.
+- **Not the record of money:** that's Funraise.
+
 ## Ads (issue #22)
 
 **Admin → Ads** turns Google Ad Manager spots on and off ([decision 020](docs/decisions/020-ads-controlled-in-payload.md)). Campaigns, dates and creatives stay in Ad Manager.

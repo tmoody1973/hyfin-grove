@@ -8,7 +8,7 @@ export function ListenLiveButton() {
   const { play } = usePlayer();
   return (
     <Button
-      onClick={() => play({ kind: "live" })}
+      onClick={() => play({ kind: "live", from: "listen-button" })}
       className="inline-flex min-h-11 items-center bg-[#ff0040] px-4 font-mono text-xs font-semibold uppercase tracking-[0.1em] text-black focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#00ff9f]"
     >
       Listen live

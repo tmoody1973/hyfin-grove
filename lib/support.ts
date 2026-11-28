@@ -45,3 +45,25 @@ export function thankYouName(data: unknown): string | null {
   const donor = data && typeof data === "object" ? (data as { donor?: unknown }).donor : undefined;
   return firstNameOf(donor) ?? firstNameOf(data);
 }
+
+const positive = (v: unknown): number | null => {
+  const n = typeof v === "string" ? Number(v) : v;
+  return typeof n === "number" && Number.isFinite(n) && n > 0 ? n : null;
+};
+
+/** "$1,000 / year" → 1000. */
+const priceNumber = (price: string): number | null => positive(/\d[\d,]*(\.\d+)?/.exec(price)?.[0]?.replace(/,/g, ""));
+
+/** The gift's amount for analytics: Funraise's onSuccess amount if it reports one, else the plan's amount or price label. */
+export function giftAmount(data: unknown, plan: Plan): number | null {
+  const o = data && typeof data === "object" ? (data as Record<string, unknown>) : {};
+  const d = o.donation && typeof o.donation === "object" ? (o.donation as Record<string, unknown>) : {};
+  return positive(o.amount) ?? positive(d.amount) ?? plan.amount ?? priceNumber(plan.price);
+}
+
+/** Monthly, yearly or one-time, from the plan (built-in plans) or its price label (plans set in the admin). */
+export function planFrequency(plan: Plan): "monthly" | "yearly" | "one-time" {
+  if (plan.frequency === "m" || /month|\/\s*mo\b/i.test(plan.price)) return "monthly";
+  if (/year|\/\s*yr\b|annual/i.test(plan.price)) return "yearly";
+  return "one-time";
+}

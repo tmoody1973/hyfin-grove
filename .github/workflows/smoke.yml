@@ -69,6 +69,8 @@ jobs:
     env:
       BASE_URL: ${{ github.event.deployment_status.environment_url }}
       VERCEL_AUTOMATION_BYPASS_SECRET: ${{ secrets.VERCEL_AUTOMATION_BYPASS_SECRET }}
+      # e2e/analytics.spec.ts runs on previews only, so its test page views never count as production audience.
+      DEPLOY_ENV: ${{ github.event.deployment.environment }}
     steps:
       - uses: actions/checkout@v4
         with:

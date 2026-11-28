@@ -4,6 +4,8 @@ import { SignupBox } from "@/components/newsletter/SignupBox";
 import Image from "next/image";
 import { permanentRedirect } from "next/navigation";
 import { PlayButton } from "@/components/player/PlayButton";
+import { ReadMarker } from "@/components/analytics/ReadMarker";
+import { storySource } from "@/lib/analytics/events";
 import { CdsBody } from "@/components/story/CdsBody";
 import { RichBody } from "@/components/story/RichBody";
 import type { BodyBlock } from "@/lib/cds/toPost";
@@ -82,6 +84,7 @@ export default async function StoryPage({ params }: PageProps<"/[category]/[slug
           ) : (
             post.body && <RichBody data={post.body} href={href} className="story-body max-w-[720px] text-[19px] leading-[1.6]" />
           )}
+          <ReadMarker section={post.category} source={storySource(post.source)} />
           {post.source === "station" && post.station?.url && (
             <p className="mt-12 max-w-[720px] border-t border-rule pt-6 font-mono text-xs text-ink-soft">
               From Uniquely Milwaukee.{" "}

@@ -32,7 +32,7 @@ export function HeardLive({ concerts }: { concerts: Concert[] }) {
                 {c.venue}, {c.city}
               </span>
               {tickets ? (
-                <a href={tickets} target="_blank" rel="noopener noreferrer" className={`${BTN} bg-white text-black`}>
+                <a href={tickets} data-ticket={c.artist} target="_blank" rel="noopener noreferrer" className={`${BTN} bg-white text-black`}>
                   Tickets
                 </a>
               ) : (
