@@ -8,6 +8,9 @@ const bypass = process.env.VERCEL_AUTOMATION_BYPASS_SECRET;
 test.beforeEach(async ({ page }, info) => {
   test.skip(!/preview/i.test(process.env.DEPLOY_ENV ?? ""), "preview deployments only");
   test.skip(info.project.name !== "desktop", "desktop only");
+  // Vercel's script sends nothing when navigator.webdriver is set (it skips automated browsers, so bots and test runs
+  // never count). This test exists to see what it sends, so it presents as an ordinary browser, on previews only.
+  await page.addInitScript(() => Object.defineProperty(Navigator.prototype, "webdriver", { get: () => false }));
   if (bypass) await page.goto(`/?x-vercel-protection-bypass=${encodeURIComponent(bypass)}&x-vercel-set-bypass-cookie=true`);
 });
 
