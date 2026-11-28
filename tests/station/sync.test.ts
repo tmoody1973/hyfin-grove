@@ -1,5 +1,6 @@
-import { describe, expect, it } from "vitest";
-import { syncStation, type StationCopy } from "@/lib/station/sync";
+import { afterEach, describe, expect, it, vi } from "vitest";
+import { findCdsCopy, syncStation, type StationCopy } from "@/lib/station/sync";
+import { HYFIN_OWNER } from "@/lib/cds/scope";
 import type { FeedEpisode } from "@/lib/station/feed";
 
 type Row = Record<string, any>; // eslint-disable-line @typescript-eslint/no-explicit-any
@@ -83,5 +84,36 @@ describe("syncStation", () => {
     row.cds = { documentId: null, canonicalUrl: null, imageUrl: row.cds.imageUrl, withdrawnAt: null };
     row.station = { ...row.station, extra: null };
     expect(await run(db, [ep()])).toMatchObject({ unchanged: 1, updated: 0 });
+  });
+});
+
+// findCdsCopy had no direct test (syncStation's tests inject a fake). Pins its request, matching and error shape so a
+// shared CDS fetch helper can be swapped in without changing any of them.
+describe("findCdsCopy: exact request", () => {
+  afterEach(() => vi.restoreAllMocks());
+  const parts = (u: unknown) => {
+    const url = new URL(String(u));
+    return [`${url.origin}${url.pathname}`, [...url.searchParams]];
+  };
+  const reply = (resources: unknown[]) => new Response(JSON.stringify({ resources }));
+
+  it("asks the podcast collection for 2 days either side: bearer token, never cached, one 10 s timeout", async () => {
+    const timeout = vi.spyOn(AbortSignal, "timeout");
+    const fetchImpl = vi.fn<typeof fetch>(async () => reply([]));
+    expect(await findCdsCopy(ep(), "t", fetchImpl as never)).toBeNull();
+    expect(fetchImpl.mock.calls.map(([u]) => parts(u))).toEqual([
+      ["https://content.api.npr.org/v1/documents", [["collectionIds", "718414860"], ["ownerHrefs", HYFIN_OWNER], ["publishDateTime", "2026-11-11T17:00:00.000Z...2026-11-15T17:00:00.000Z"], ["limit", "20"]]],
+    ]);
+    expect(fetchImpl.mock.calls[0]).toEqual([expect.any(String), { headers: { Authorization: "Bearer t" }, cache: "no-store", signal: expect.any(AbortSignal) }]);
+    expect(timeout.mock.calls).toEqual([[10_000]]);
+  });
+  it("picks the document whose title matches, ignoring case, curly quotes and spacing", async () => {
+    const fetchImpl = async () => reply([{ id: "other", title: "Something else" }, { id: "fis-1", title: "A  Conversation with Kasi Lemmons" }]);
+    expect(await findCdsCopy(ep(), "t", fetchImpl as never)).toMatchObject({ id: "fis-1", audioUrl: null, durationSeconds: null });
+    expect(await findCdsCopy(ep({ title: "Kasi’s “film”" }), "t", (async () => reply([{ id: "q", title: "kasi's \"film\"" }])) as never)).toMatchObject({ id: "q" });
+  });
+  it("an error status throws CDS <status>; a reply with no resources list is no copy", async () => {
+    await expect(findCdsCopy(ep(), "t", (async () => new Response("", { status: 503 })) as never)).rejects.toThrow(new Error("CDS 503"));
+    expect(await findCdsCopy(ep(), "t", (async () => new Response("{}")) as never)).toBeNull();
   });
 });
