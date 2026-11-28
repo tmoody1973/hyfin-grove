@@ -1,7 +1,8 @@
 import type { Payload } from "payload";
 import type { Post } from "@/payload-types";
+import { cdsGet } from "../cds/client";
 import { HYFIN_OWNER } from "../cds/scope";
-import { sanitizeHtml, toPostData, type BodyBlock, type CdsDocument } from "../cds/toPost";
+import { sanitizeHtml, toPostData, type BodyBlock } from "../cds/toPost";
 import { canonicalSlug } from "../legacy";
 import type { FeedEpisode } from "./feed";
 
@@ -97,9 +98,7 @@ export async function findCdsCopy(ep: FeedEpisode, token: string, fetchImpl: typ
     publishDateTime: `${new Date(t - 2 * day).toISOString()}...${new Date(t + 2 * day).toISOString()}`,
     limit: "20",
   });
-  const res = await fetchImpl(`https://content.api.npr.org/v1/documents?${params}`, { headers: { Authorization: `Bearer ${token}` }, cache: "no-store", signal: AbortSignal.timeout(10_000) });
-  if (!res.ok) throw new Error(`CDS ${res.status}`);
-  const docs = ((await res.json()) as { resources?: CdsDocument[] }).resources ?? [];
+  const docs = await cdsGet(params, token, fetchImpl);
   const doc = docs.find((d) => normTitle(d.title) === normTitle(ep.title));
   if (!doc) return null;
   const data = toPostData(doc);
