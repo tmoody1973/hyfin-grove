@@ -1,4 +1,4 @@
-import { describe, expect, it, vi } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import { runNprSync } from "@/lib/npr/sync";
 import { NPR_OWNER } from "@/lib/npr/accept";
 
@@ -76,5 +76,34 @@ describe("runNprSync (plan 11, task 2)", () => {
     const counts = await runNprSync(payload as never, { token: "t", now, fetchImpl: cds([], { "g-s1-3": story("g-s1-3") }) });
     expect(counts.checked).toBe(1);
     expect(payload.update).toHaveBeenCalledWith({ collection: "posts", where: { id: { in: [3] } }, data: { cds: { lastCheckedAt: now.toISOString() } } });
+  });
+});
+
+// Pins today's request shape so a shared CDS fetch helper can be swapped in without changing it.
+describe("runNprSync: exact request", () => {
+  afterEach(() => vi.restoreAllMocks());
+  const parts = (u: unknown) => {
+    const url = new URL(String(u));
+    return [`${url.origin}${url.pathname}`, [...url.searchParams]];
+  };
+  const EP = "https://content.api.npr.org/v1/documents";
+
+  it("Race topic, stored ids, byline ids: documents endpoint, bearer token, never cached, one 10 s timeout each", async () => {
+    const timeout = vi.spyOn(AbortSignal, "timeout");
+    const withByline = { ...story("g-s1-1"), bylines: [{ href: "#/assets/b1" }], assets: { b1: { id: "b1", bylineDocuments: [{ href: "/v1/documents/g-s1-77" }] } } };
+    const fetchImpl = cds([withByline], { "g-s1-9": story("g-s1-9") });
+    await runNprSync(db([{ id: 9, cdsId: "g-s1-9" }]) as never, { token: "t", now, fetchImpl });
+    const calls = vi.mocked(fetchImpl).mock.calls;
+    expect(calls.map(([u]) => parts(u))).toEqual([
+      [EP, [["collectionIds", "1015"], ["ownerHrefs", NPR_OWNER], ["profileIds", "story"], ["excludedProfileIds", "has-premium-audio"], ["sort", "publishDateTime:desc"], ["limit", "8"]]],
+      [EP, [["ids", "g-s1-9"], ["limit", "1"]]],
+      [EP, [["ids", "g-s1-77"], ["limit", "1"]]],
+    ]);
+    for (const call of calls) expect(call).toEqual([expect.any(String), { headers: { Authorization: "Bearer t" }, cache: "no-store", signal: expect.any(AbortSignal) }]);
+    expect(timeout.mock.calls).toEqual([[10_000], [10_000], [10_000]]);
+  });
+  it("a thrown fetch is reported by its message", async () => {
+    const thrown = vi.fn(async () => { throw new Error("socket hang up"); }) as unknown as typeof fetch;
+    expect(await runNprSync(db([]) as never, { token: "t", now, fetchImpl: thrown })).toMatchObject({ error: "socket hang up", created: 0 });
   });
 });

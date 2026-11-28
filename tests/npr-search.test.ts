@@ -1,4 +1,4 @@
-import { describe, expect, it, vi } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import { searchNpr } from "@/lib/npr/search";
 import { NPR_OWNER } from "@/lib/npr/accept";
 
@@ -64,5 +64,41 @@ describe("searchNpr: the Add from NPR box (plan 11, task 3)", () => {
   it("no token, or CDS failing: an empty list, not an error page", async () => {
     expect(await searchNpr("x", { token: undefined, fetchImpl: vi.fn() as never })).toEqual([]);
     expect(await searchNpr("x", { token: "t", fetchImpl: vi.fn(async () => new Response("", { status: 500 })) as never })).toEqual([]);
+  });
+});
+
+// Pins today's request shape so a shared CDS fetch helper can be swapped in without changing it.
+describe("searchNpr: exact request", () => {
+  afterEach(() => vi.restoreAllMocks());
+  const NO_STORE = { headers: { Authorization: "Bearer t" }, cache: "no-store", signal: expect.any(AbortSignal) };
+  const BASE = [["ownerHrefs", NPR_OWNER], ["profileIds", "story"], ["excludedProfileIds", "has-premium-audio"], ["sort", "publishDateTime:desc"]];
+  const parts = (u: unknown) => {
+    const url = new URL(String(u));
+    return [`${url.origin}${url.pathname}`, [...url.searchParams]];
+  };
+  const EP = "https://content.api.npr.org/v1/documents";
+
+  it("link, id, browse and keywords: documents endpoint, bearer token, never cached, one 10 s timeout each", async () => {
+    const timeout = vi.spyOn(AbortSignal, "timeout");
+    const fetchImpl = vi.fn<typeof fetch>(async () => new Response(JSON.stringify({ resources: [] })));
+    await searchNpr("https://www.npr.org/2026/11/20/g-s1-1/x", { token: "t", fetchImpl: fetchImpl as never });
+    await searchNpr("g-s1-2", { token: "t", fetchImpl: fetchImpl as never });
+    await searchNpr("", { token: "t", fetchImpl: fetchImpl as never });
+    await searchNpr("orchestra", { token: "t", fetchImpl: fetchImpl as never });
+    expect(fetchImpl.mock.calls.map(([u]) => parts(u))).toEqual([
+      [EP, [["nprWebsitePaths", "/2026/11/20/g-s1-1/x"], ["limit", "5"]]],
+      [EP, [["ids", "g-s1-2"], ["limit", "1"]]],
+      [EP, [...BASE, ["collectionIds", "1039"], ["limit", "12"]]],
+      [EP, [...BASE, ["collectionIds", "1015"], ["limit", "12"]]],
+      [EP, [...BASE, ["limit", "100"], ["offset", "0"]]],
+    ]);
+    for (const call of fetchImpl.mock.calls) expect(call).toEqual([expect.any(String), NO_STORE]);
+    expect(timeout.mock.calls).toEqual([[10_000], [10_000], [10_000], [10_000], [10_000]]);
+  });
+  it("CDS refusing, a thrown fetch or a reply with no resources list: an empty list", async () => {
+    const refused = vi.fn(async () => new Response("", { status: 401 }));
+    const thrown = vi.fn(async () => { throw new Error("down"); });
+    const empty = vi.fn(async () => new Response("{}"));
+    for (const fetchImpl of [refused, thrown, empty]) expect(await searchNpr("g-s1-2", { token: "t", fetchImpl: fetchImpl as never })).toEqual([]);
   });
 });
