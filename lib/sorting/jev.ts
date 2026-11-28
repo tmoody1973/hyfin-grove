@@ -1,10 +1,10 @@
 /** TypeSafe System One over HTTP. Shapes per docs.typesafe.ai (read 2026-11-18); ported from Backstory. */
-export const JEV_URL = "https://api.typesafe.ai/v1/systemone";
-export const JEV_MODEL = "jev-latest";
-export const JEV_TIMEOUT_MS = 30_000;
+const JEV_URL = "https://api.typesafe.ai/v1/systemone";
+const JEV_MODEL = "jev-latest";
+const JEV_TIMEOUT_MS = 30_000;
 
 export type JevQuestion = Record<string, unknown>;
-export type JevAnswer = {
+type JevAnswer = {
   type?: string;
   noul?: number;
   choice?: string;

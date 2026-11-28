@@ -12,7 +12,7 @@ import { heroUrlToStrip, reviewedFieldsToKeep } from "./importPost.pure";
 import { imagesIn, isExcludedFromImport, numericUploadIds, prepareBodyHtml, toPostDraft } from "./transform";
 import type { WpPost } from "./types";
 
-export class ExcludedPostError extends Error {}
+class ExcludedPostError extends Error {}
 
 const IMAGE_TIMEOUT_MS = 60_000;
 

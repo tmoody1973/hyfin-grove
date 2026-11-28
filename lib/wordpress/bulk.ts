@@ -2,7 +2,7 @@ import type { ImportResult } from "./importPost";
 import { isExcludedFromImport } from "./transform";
 import type { WpPost } from "./types";
 
-export const SMALL_TAG = 10;
+const SMALL_TAG = 10;
 
 export type BulkRow = {
   wpId: number;

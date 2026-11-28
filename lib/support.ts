@@ -33,7 +33,7 @@ export const PLANS: readonly Plan[] = [
 
 export const planByForm = (formId: number): Plan | undefined => PLANS.find((p) => p.formId === formId);
 
-export const planById = (id: string | undefined): Plan | undefined => PLANS.find((p) => p.id === id);
+const planById = (id: string | undefined): Plan | undefined => PLANS.find((p) => p.id === id);
 
 const firstNameOf = (o: unknown): string | null => {
   const v = o && typeof o === "object" ? (o as { firstName?: unknown }).firstName : undefined;

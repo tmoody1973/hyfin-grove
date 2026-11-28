@@ -3,7 +3,7 @@ import { normalizeSlug } from "../legacy";
 import type { PostDraft, WpPost } from "./types";
 
 /** WordPress category IDs never imported. 1169 = Ladies First: CDS owns that show (decision 002). */
-export const EXCLUDED_WP_CATEGORY_IDS: readonly number[] = [1169];
+const EXCLUDED_WP_CATEGORY_IDS: readonly number[] = [1169];
 
 const textOf = (html: string) => JSDOM.fragment(`<div>${html}</div>`).textContent?.replace(/\s+/g, " ").trim() ?? "";
 

@@ -9,7 +9,7 @@ export const MONTHS_AHEAD = 5;
 
 const first = (v: string | string[] | undefined) => (Array.isArray(v) ? v[0] : v) ?? "";
 const monthIndex = (key: string) => { const [y, m] = key.split("-").map(Number); return y * 12 + (m - 1); };
-export const monthKeyOf = (index: number) => `${Math.floor(index / 12)}-${String((index % 12) + 1).padStart(2, "0")}`;
+const monthKeyOf = (index: number) => `${Math.floor(index / 12)}-${String((index % 12) + 1).padStart(2, "0")}`;
 export const addMonths = (key: string, n: number) => monthKeyOf(monthIndex(key) + n);
 
 export function parseEventsParams(sp: Record<string, string | string[] | undefined>, now: number): EventsParams {

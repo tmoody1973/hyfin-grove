@@ -3,7 +3,7 @@ import type { WpMedia, WpPost } from "./types";
 const BASE = "https://hyfin.org/wp-json/wp/v2";
 const POST_FIELDS = "id,date,date_gmt,slug,link,title,excerpt,content,categories,tags,featured_media,author";
 
-export const WP_TIMEOUT_MS = 30_000;
+const WP_TIMEOUT_MS = 30_000;
 /** Statuses that mean "not there for us" (missing, or attached to something unpublished): treat as absent. */
 const ABSENT = new Set([401, 403, 404, 410]);
 

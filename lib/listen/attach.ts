@@ -4,7 +4,7 @@ import { formatRange, weekdayOf } from "./time";
 
 export type ShowLite = { slug: string; name: string; cadenceProgramName: string | null; description: string | null; artworkUrl: string | null };
 export type HostLite = { slug: string; name: string; cadenceHostName: string | null; photoUrl: string | null };
-export type HostCard = { name: string; slug: string | null; photoUrl: string | null };
+type HostCard = { name: string; slug: string | null; photoUrl: string | null };
 export type ScheduledAiring = Airing & { show: ShowLite | null; hostCards: HostCard[]; artUrl: string | null; blurb: string | null };
 
 /** Lowercase, single spaces, no leading "DJ ": "DJ  Megan Mathews " → "megan mathews". */

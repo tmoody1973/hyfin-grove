@@ -118,7 +118,7 @@ const MAX_RECHECKS = 10;
 const RUN_MS = 15 * 60_000;
 
 /** Soonest first, then a window that moves on every 15-minute run, so with more than 10 none is skipped forever. */
-export function recheckWindow(ids: string[], startsAt: Map<string, number>, now: number): string[] {
+function recheckWindow(ids: string[], startsAt: Map<string, number>, now: number): string[] {
   const sorted = [...ids].sort((a, b) => (startsAt.get(a) ?? 0) - (startsAt.get(b) ?? 0));
   if (sorted.length <= MAX_RECHECKS) return sorted;
   const offset = (Math.floor(now / RUN_MS) * MAX_RECHECKS) % sorted.length;

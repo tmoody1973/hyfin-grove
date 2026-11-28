@@ -73,13 +73,13 @@ export type CdsPostData = {
   premium: boolean;
 };
 
-export const assetKey = (href: string) => href.replace("#/assets/", "");
+const assetKey = (href: string) => href.replace("#/assets/", "");
 const lastSegment = (href: string) => href.split("/").filter(Boolean).pop() ?? href;
 const hasProfile = (profiles: Link[] | undefined, name: string) =>
   profiles?.some((p) => p.href === `/v1/profiles/${name}`) ?? false;
 const pickEnclosure = (asset: Asset | undefined, rel: string): Enclosure | undefined =>
   asset?.enclosures?.find((e) => e.rels?.includes(rel)) ?? asset?.enclosures?.[0];
-export const pickCrop = (asset: Asset | undefined, rel: string) => pickEnclosure(asset, rel)?.href ?? null;
+const pickCrop = (asset: Asset | undefined, rel: string) => pickEnclosure(asset, rel)?.href ?? null;
 
 /**
  * Story HTML is rendered raw on the same origin as the admin, so only an allowlist of tags and attributes
@@ -147,7 +147,7 @@ export function toBody(doc: CdsDocument, skipAssetId: string | undefined): BodyB
   });
 }
 
-export const primaryImage = (doc: CdsDocument): Asset | undefined => {
+const primaryImage = (doc: CdsDocument): Asset | undefined => {
   const link = doc.images?.find((l) => l.rels?.includes("primary")) ?? doc.images?.[0];
   return link ? doc.assets?.[assetKey(link.href)] : undefined;
 };

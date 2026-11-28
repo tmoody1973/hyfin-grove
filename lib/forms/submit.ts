@@ -16,7 +16,7 @@ export type FormField = {
   [key: string]: unknown;
 };
 
-export type SubmissionRow = { field: string; value: string };
+type SubmissionRow = { field: string; value: string };
 export type CleanResult = { ok: true; data: SubmissionRow[] } | { ok: false; errors: Record<string, string> };
 
 /** Blocks a visitor answers; "message" is staff text with no input. */

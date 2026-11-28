@@ -45,7 +45,7 @@ type Row = {
   region?: string;
 };
 
-export const toConcert = (r: Row): Concert => ({
+const toConcert = (r: Row): Concert => ({
   id: String(r.eventId),
   title: r.title || `${r.artistName} live`,
   artist: r.artistName,

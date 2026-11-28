@@ -16,7 +16,7 @@ const MAX_SEARCH = 500;
 const WINDOW_MS = 4 * 3_600_000;
 const WINDOW_LIMIT = 200;
 /** A hung rm-playlist must not hold the page until the platform times out. */
-export const READ_TIMEOUT_MS = 4000;
+const READ_TIMEOUT_MS = 4000;
 
 export type Airing = {
   name: string;

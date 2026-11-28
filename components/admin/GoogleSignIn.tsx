@@ -28,5 +28,3 @@ export function GoogleSignIn({ searchParams }: { searchParams?: Record<string, s
     </div>
   );
 }
-
-export default GoogleSignIn;

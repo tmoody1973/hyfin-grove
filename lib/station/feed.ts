@@ -2,7 +2,7 @@
  * radiomilwaukee.org's HYFIN tag feed (decision 009). Only Uniquely Milwaukee episodes are taken from it:
  * Ladies First and Rhythm Lab items in the same feed already arrive through CDS.
  */
-export const STATION_FEED_URL = "https://radiomilwaukee.org/tags/hyfin.rss";
+const STATION_FEED_URL = "https://radiomilwaukee.org/tags/hyfin.rss";
 const EPISODE_PREFIX = "https://radiomilwaukee.org/podcast/uniquely-milwaukee/";
 const TIMEOUT_MS = 10_000;
 
