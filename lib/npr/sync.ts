@@ -5,31 +5,25 @@
  * Runs inside the live server, so nothing here may import jsdom.
  */
 import type { Payload } from "payload";
+import { cdsGet } from "@/lib/cds/client";
 import { cdsOwnedFields } from "@/lib/cds/plan";
 import { bylineDocumentIds, type CdsDocument, type CdsPostData } from "@/lib/cds/toPost";
 import { acceptNprDoc, NPR_OWNER } from "./accept";
 import { planNprSync, type StoredNpr } from "./plan";
 import { NPR_RACE_TOPIC } from "./topic";
 
-const CDS = "https://content.api.npr.org/v1/documents";
 const RACE_INTAKE = 4; // the newest Race stories each run, as many as the site showed live before (decision 010)
 const ID_BATCH = 50;
 const STALE_MS = 24 * 3_600_000;
 
 export type NprSyncCounts = { race: number; created: number; updated: number; withdrawn: number; restored: number; expired: number; checked: number; failed: number; staleHidden?: number; error?: string };
 
-async function cdsDocs(params: URLSearchParams, token: string, fetchImpl: typeof fetch): Promise<CdsDocument[]> {
-  const res = await fetchImpl(`${CDS}?${params}`, { headers: { Authorization: `Bearer ${token}` }, cache: "no-store", signal: AbortSignal.timeout(10_000) });
-  if (!res.ok) throw new Error(`CDS ${res.status}`);
-  return ((await res.json()) as { resources?: CdsDocument[] }).resources ?? [];
-}
-
 /** Documents by id (CDS pages ids queries, so ask in batches with an explicit limit). */
 export async function nprDocsById(ids: string[], token: string, fetchImpl: typeof fetch = fetch): Promise<Map<string, CdsDocument>> {
   const out = new Map<string, CdsDocument>();
   for (let i = 0; i < ids.length; i += ID_BATCH) {
     const batch = ids.slice(i, i + ID_BATCH);
-    for (const d of await cdsDocs(new URLSearchParams({ ids: batch.join(","), limit: String(batch.length) }), token, fetchImpl)) out.set(d.id, d);
+    for (const d of await cdsGet(new URLSearchParams({ ids: batch.join(","), limit: String(batch.length) }), token, fetchImpl)) out.set(d.id, d);
   }
   return out;
 }
@@ -86,7 +80,7 @@ export async function runNprSync(payload: Payload, opts: { token: string; now?: 
   let current: Map<string, CdsDocument>;
   let names: Map<string, string>;
   try {
-    raceDocs = await cdsDocs(
+    raceDocs = await cdsGet(
       new URLSearchParams({ collectionIds: NPR_RACE_TOPIC, ownerHrefs: NPR_OWNER, profileIds: "story", excludedProfileIds: "has-premium-audio", sort: "publishDateTime:desc", limit: String(RACE_INTAKE + 4) }),
       opts.token,
       fetchImpl,

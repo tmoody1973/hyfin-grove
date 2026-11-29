@@ -1,3 +1,4 @@
+import { cdsGet } from "@/lib/cds/client";
 import { bylineDocumentIds, toPostData, type BodyBlock, type CdsDocument } from "@/lib/cds/toPost";
 import { acceptNprDoc, NPR_OWNER } from "./accept";
 
@@ -11,6 +12,8 @@ export type NprItem = { id: string; title: string; teaser: string | null; url: s
 export const NPR_RACE_TOPIC = "1015";
 const REVALIDATE_SECONDS = 900;
 const TIMEOUT_MS = 4000;
+/** Pages read CDS live: Next caches each answer 15 minutes, and a page waits at most 4 s. */
+const LIVE = { revalidate: REVALIDATE_SECONDS, timeoutMs: TIMEOUT_MS };
 
 export function toNprItems(docs: CdsDocument[]): NprItem[] {
   return docs.flatMap((doc) => {
@@ -25,14 +28,7 @@ export async function getNprTopic(topicId: string, limit: number, fetchImpl: typ
   if (!token) return [];
   const params = new URLSearchParams({ collectionIds: topicId, ownerHrefs: NPR_OWNER, profileIds: "story", sort: "publishDateTime:desc", limit: String(limit + 4) });
   try {
-    const res = await fetchImpl(`https://content.api.npr.org/v1/documents?${params}`, {
-      headers: { Authorization: `Bearer ${token}` },
-      next: { revalidate: REVALIDATE_SECONDS },
-      signal: AbortSignal.timeout(TIMEOUT_MS),
-    } as RequestInit);
-    if (!res.ok) return [];
-    const docs = ((await res.json()) as { resources?: CdsDocument[] }).resources ?? [];
-    return toNprItems(docs).slice(0, limit);
+    return toNprItems(await cdsGet(params, token, fetchImpl, LIVE)).slice(0, limit); // an error status throws into the catch: []
   } catch {
     return [];
   }
@@ -58,16 +54,6 @@ export type NprStory = {
 
 const NPR_ID = /^[a-z0-9][a-z0-9-]{2,63}$/i;
 
-async function cdsDocs(params: URLSearchParams, token: string, fetchImpl: typeof fetch): Promise<CdsDocument[]> {
-  const res = await fetchImpl(`https://content.api.npr.org/v1/documents?${params}`, {
-    headers: { Authorization: `Bearer ${token}` },
-    next: { revalidate: REVALIDATE_SECONDS },
-    signal: AbortSignal.timeout(TIMEOUT_MS),
-  } as RequestInit);
-  if (!res.ok) throw new Error(`CDS ${res.status}`);
-  return ((await res.json()) as { resources?: CdsDocument[] }).resources ?? [];
-}
-
 /**
  * One NPR-owned story for its HYFIN page, or null. Only NPR's own (owner s1), non-premium stories with an npr.org
  * original are served, so other stations' content can't be shown through our address.
@@ -75,13 +61,13 @@ async function cdsDocs(params: URLSearchParams, token: string, fetchImpl: typeof
 export async function getNprStory(id: string, fetchImpl: typeof fetch = fetch, token = process.env.NPR_CDS_TOKEN): Promise<NprStory | null> {
   if (!token || !NPR_ID.test(id)) return null;
   try {
-    const [doc] = await cdsDocs(new URLSearchParams({ ids: id, limit: "1" }), token, fetchImpl);
+    const [doc] = await cdsGet(new URLSearchParams({ ids: id, limit: "1" }), token, fetchImpl, LIVE);
     if (!doc || doc.id !== id) return null;
     if (!acceptNprDoc(doc)) return null; // NPR's own, non-premium, with an npr.org original
     const bylineIds = bylineDocumentIds(doc);
     const names = new Map<string, string>();
     if (bylineIds.length) {
-      const people = await cdsDocs(new URLSearchParams({ ids: bylineIds.join(","), limit: String(bylineIds.length) }), token, fetchImpl).catch(() => []);
+      const people = await cdsGet(new URLSearchParams({ ids: bylineIds.join(","), limit: String(bylineIds.length) }), token, fetchImpl, LIVE).catch(() => []);
       for (const p of people) if (p.title) names.set(p.id, p.title);
     }
     const d = toPostData(doc, names);

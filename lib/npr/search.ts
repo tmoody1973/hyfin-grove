@@ -1,3 +1,4 @@
+import { cdsGet } from "@/lib/cds/client";
 import type { CdsDocument } from "@/lib/cds/toPost";
 import { acceptNprDoc, NPR_OWNER } from "./accept";
 import { matchesKeywords, parseNprQuery } from "./query";
@@ -10,19 +11,12 @@ import { NPR_RACE_TOPIC } from "./topic";
  */
 export type NprResult = { id: string; title: string; teaser: string | null; url: string; imageUrl: string | null; publishedAt: string; collectionIds: string[] };
 
-const CDS = "https://content.api.npr.org/v1/documents";
 const NPR_MUSIC = "1039";
 const SCAN_PAGES = 3; // 300 newest NPR stories for a keyword search
 const PAGE = 100;
 const MAX_RESULTS = 20;
 
 const base = () => new URLSearchParams({ ownerHrefs: NPR_OWNER, profileIds: "story", excludedProfileIds: "has-premium-audio", sort: "publishDateTime:desc" });
-
-async function get(params: URLSearchParams, token: string, fetchImpl: typeof fetch): Promise<CdsDocument[]> {
-  const res = await fetchImpl(`${CDS}?${params}`, { headers: { Authorization: `Bearer ${token}` }, cache: "no-store", signal: AbortSignal.timeout(10_000) });
-  if (!res.ok) throw new Error(`CDS ${res.status}`);
-  return ((await res.json()) as { resources?: CdsDocument[] }).resources ?? [];
-}
 
 const toResults = (docs: CdsDocument[]): NprResult[] =>
   docs.flatMap((doc) => {
@@ -39,15 +33,15 @@ export async function searchNpr(raw: string, { token, fetchImpl = fetch }: { tok
   if (!token) return [];
   const q = parseNprQuery(raw);
   try {
-    if (q.kind === "path") return toResults(await get(new URLSearchParams({ nprWebsitePaths: q.path, limit: "5" }), token, fetchImpl));
-    if (q.kind === "id") return toResults(await get(new URLSearchParams({ ids: q.id, limit: "1" }), token, fetchImpl));
+    if (q.kind === "path") return toResults(await cdsGet(new URLSearchParams({ nprWebsitePaths: q.path, limit: "5" }), token, fetchImpl));
+    if (q.kind === "id") return toResults(await cdsGet(new URLSearchParams({ ids: q.id, limit: "1" }), token, fetchImpl));
     if (q.kind === "browse") {
       const lists = await Promise.all(
         [NPR_MUSIC, NPR_RACE_TOPIC].map((c) => {
           const p = base();
           p.set("collectionIds", c);
           p.set("limit", "12");
-          return get(p, token, fetchImpl);
+          return cdsGet(p, token, fetchImpl);
         }),
       );
       return newestFirst(lists.flatMap(toResults)).slice(0, MAX_RESULTS);
@@ -57,7 +51,7 @@ export async function searchNpr(raw: string, { token, fetchImpl = fetch }: { tok
       const p = base();
       p.set("limit", String(PAGE));
       p.set("offset", String(page * PAGE));
-      const docs = await get(p, token, fetchImpl);
+      const docs = await cdsGet(p, token, fetchImpl);
       found.push(...toResults(docs).filter((r) => matchesKeywords(r, q.words)));
       if (docs.length < PAGE) break;
     }
