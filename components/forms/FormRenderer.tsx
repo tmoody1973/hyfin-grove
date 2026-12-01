@@ -1,6 +1,7 @@
 "use client";
 
-import { useActionState } from "react";
+import { useActionState, useEffect } from "react";
+import { trackGa } from "@/lib/analytics/ga";
 import { submitForm, type FormState } from "@/app/(frontend)/forms/actions";
 import { HONEYPOT, type FormField } from "@/lib/forms/submit";
 import { Turnstile } from "./Turnstile";
@@ -15,6 +16,10 @@ type Props = { formId: number; fields: FormField[]; submitLabel?: string | null;
 /** Any form staff built in Admin → Forms, in the Signal style (plan 13). Values are kept when something needs fixing. */
 export function FormRenderer({ formId, fields, submitLabel, confirmation, messages }: Props) {
   const [state, action, pending] = useActionState<FormState, FormData>(submitForm, { status: "idle" });
+  const sentForm = state.status === "sent" ? (state.form ?? null) : null;
+  useEffect(() => {
+    if (sentForm) trackGa("Form Submitted", { form: sentForm }); // GA's copy of Vercel's server event (decision 022)
+  }, [sentForm]);
   if (state.status === "sent") return <div role="status" className="story-body border border-[#00ff9f] p-7 text-[19px]">{confirmation}</div>;
   const e = state.status === "error" ? (state.errors ?? {}) : {};
   const v = state.status === "error" ? (state.values ?? {}) : {};

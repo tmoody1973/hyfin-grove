@@ -4,6 +4,8 @@ import { ConvexHttpClient } from "convex/browser";
 import { anyApi } from "convex/server";
 import { useEffect, useState } from "react";
 import { useOptionalPlayer } from "@/components/player/PlayerProvider";
+import { pageArea } from "@/lib/analytics/clicks";
+import { trackEvent } from "@/lib/analytics/events";
 import { previewPlayer, type PreviewState } from "@/lib/listen/previewPlayer";
 
 const CONVEX_URL = process.env.NEXT_PUBLIC_RM_PLAYLIST_CONVEX_URL ?? "";
@@ -29,6 +31,7 @@ export function PreviewButton({ appleMusicSongId, previewUrl, label }: { appleMu
     if (active) return preview.stop();
     const url = previewUrl ?? (await resolvePreview(appleMusicSongId).catch(() => null));
     if (!url) return;
+    trackEvent("Song Preview Play", { from: pageArea(window.location.pathname) }); // decision 022
     const liveWasPlaying = player && (player.state.status === "playing" || player.state.status === "loading");
     if (liveWasPlaying) player.pause();
     await preview.play(appleMusicSongId, url, liveWasPlaying ? () => player.resume() : undefined);

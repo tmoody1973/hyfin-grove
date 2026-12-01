@@ -2,15 +2,19 @@
 
 import { useEffect, useId, useState, type CSSProperties } from "react";
 import type { ActiveSlot } from "@/lib/ads/slots";
+import { trackEvent } from "@/lib/analytics/events";
 
 // The few Google Publisher Tag calls used here (https://developers.google.com/publisher-tag/reference).
 type GptSlot = { defineSizeMapping(m: unknown): GptSlot; setTargeting(k: string, v: string): GptSlot; addService(s: unknown): GptSlot };
-type RenderEnded = { slot: GptSlot; isEmpty: boolean };
+type RenderEnded = { slot: GptSlot; isEmpty: boolean; lineItemId?: number | null; advertiserId?: number | null };
+type Viewable = { slot: GptSlot };
 type PubAds = {
   enableLazyLoad(o: object): void; enableSingleRequest(): void; collapseEmptyDivs(): void; disableInitialLoad(): void;
   refresh(slots: GptSlot[]): void;
   addEventListener(e: "slotRenderEnded", f: (ev: RenderEnded) => void): void;
+  addEventListener(e: "impressionViewable", f: (ev: Viewable) => void): void;
   removeEventListener(e: "slotRenderEnded", f: (ev: RenderEnded) => void): void;
+  removeEventListener(e: "impressionViewable", f: (ev: Viewable) => void): void;
 };
 type GoogleTag = {
   cmd: { push(f: () => void): void };
@@ -58,7 +62,16 @@ export function AdSlot({ slot, page }: { slot: ActiveSlot; page: string }) {
     const gt = googletag(hide);
     let defined: GptSlot | null = null;
     let cancelled = false;
-    const onRender = (e: RenderEnded) => { if (e.slot === defined) setEmpty(e.isEmpty); };
+    let sponsor: { placement: string; line_item: string; advertiser: string } | null = null;
+    // Sponsor Impression / Viewable (decision 022): Ad Manager's ids, never anything about the visitor.
+    const onRender = (e: RenderEnded) => {
+      if (e.slot !== defined) return;
+      setEmpty(e.isEmpty);
+      if (e.isEmpty) return;
+      sponsor = { placement: page, line_item: String(e.lineItemId ?? "unknown"), advertiser: String(e.advertiserId ?? "unknown") };
+      trackEvent("Sponsor Impression", sponsor);
+    };
+    const onViewable = (e: Viewable) => { if (e.slot === defined && sponsor) trackEvent("Sponsor Viewable", sponsor); };
     gt.cmd.push(() => {
       if (cancelled) return;
       const ads = gt.pubads();
@@ -80,6 +93,7 @@ export function AdSlot({ slot, page }: { slot: ActiveSlot; page: string }) {
         .setTargeting("page", page)
         .addService(ads);
       ads.addEventListener("slotRenderEnded", onRender);
+      ads.addEventListener("impressionViewable", onViewable);
       gt.display(id);
       ads.refresh([defined]);
     });
@@ -88,6 +102,7 @@ export function AdSlot({ slot, page }: { slot: ActiveSlot; page: string }) {
       document.getElementById("gpt-js")?.removeEventListener("error", hide);
       gt.cmd.push(() => {
         gt.pubads().removeEventListener("slotRenderEnded", onRender);
+        gt.pubads().removeEventListener("impressionViewable", onViewable);
         if (defined) gt.destroySlots([defined]);
       });
     };
