@@ -5,6 +5,7 @@ import path from "path";
 import type { Payload } from "payload";
 import { askJev } from "../sorting/jev";
 import { buildSortQuestions, interpretSort, showSlugForWpCategories, sortStateFor } from "../sorting/sortPost";
+import { findMediaBySourceUrl, uploadMediaFromUrl } from "../media/fromUrl";
 import { fetchMedia } from "./client";
 import { loadPostViews, RECENT_SINCE, reviewReasons, topSlugs } from "../reviewRules";
 import { extractEmbeds, insertEmbedBlocks } from "./embedsInHtml";
@@ -56,22 +57,20 @@ export async function ensureMedia(
   stats: ImportResult["images"],
   log: Log,
 ): Promise<number | null> {
-  const { docs } = await payload.find({ collection: "media", where: { sourceUrl: { equals: url } }, limit: 1, depth: 0 });
-  if (docs[0]) {
+  const existing = await findMediaBySourceUrl(payload, url);
+  if (existing !== null) {
     stats.reused++;
-    return docs[0].id;
+    return existing;
   }
   try {
-    const res = await fetch(url, { signal: AbortSignal.timeout(IMAGE_TIMEOUT_MS) });
-    if (!res.ok) throw new Error(`HTTP ${res.status}`);
-    const data = Buffer.from(await res.arrayBuffer());
-    const doc = await payload.create({
-      collection: "media",
-      data: { alt, sourceUrl: url },
-      file: { data, mimetype: res.headers.get("content-type") ?? "application/octet-stream", name: path.basename(new URL(url).pathname), size: data.length },
+    const id = await uploadMediaFromUrl(payload, url, {
+      alt,
+      timeoutMs: IMAGE_TIMEOUT_MS,
+      name: (u) => path.basename(new URL(u).pathname),
+      fallbackMimetype: "application/octet-stream",
     });
     stats.uploaded++;
-    return doc.id;
+    return id;
   } catch (error) {
     stats.failed.push(url);
     log(`warning: image skipped (${(error as Error).message}): ${url}`);
