@@ -16,6 +16,8 @@ export type Card = {
   imageUrl: string | null;
   imageAlt: string;
   label: string | null;
+  /** Where the label goes: the show's page, else the tag's (story links, 2026-12-01). */
+  labelHref?: string | null;
 };
 
 /** Only `find` is used, so tests can pass a fake. */
@@ -31,6 +33,7 @@ export type CardPost = Pick<Post, "id" | "title" | "slug" | "category" | "tags" 
 export function toCard(post: CardPost): Card {
   const hero = loaded<Media>(post.heroImage);
   const firstTag = Array.isArray(post.tags) ? loaded<Tag>(post.tags[0]) : null;
+  const show = loaded<Show>(post.show);
   // NPR copies open on HYFIN's /npr page, credited to NPR (plan 11; decision 010).
   if (post.source === "npr" && post.cds?.documentId) {
     const image = text(hero?.url) ?? text(post.cds.imageUrl);
@@ -44,6 +47,7 @@ export function toCard(post: CardPost): Card {
       imageUrl: image ?? NPR_PLACEHOLDER,
       imageAlt: image ? (hero?.alt ?? "") : "NPR",
       label: "NPR",
+      labelHref: null,
     };
   }
   return {
@@ -55,7 +59,8 @@ export function toCard(post: CardPost): Card {
     publishedAt: post.publishedAt || null,
     imageUrl: text(hero?.url) ?? text(post.cds?.imageUrl),
     imageAlt: hero?.alt ?? "",
-    label: loaded<Show>(post.show)?.name ?? firstTag?.name ?? null,
+    label: show?.name ?? firstTag?.name ?? null,
+    labelHref: show?.slug ? `/shows/${show.slug}` : !show?.name && firstTag?.slug ? `/tag/${firstTag.slug}` : null,
   };
 }
 
@@ -67,7 +72,7 @@ const notIn = (xs: Array<number | null | undefined> | undefined): Where[] => (id
 /** Only what a card shows: never the story bodies (WordPress bodies populate every image inside them). */
 const CARD = {
   select: { title: true, slug: true, category: true, excerpt: true, byline: true, publishedAt: true, heroImage: true, show: true, tags: true, source: true, cds: { imageUrl: true, documentId: true } },
-  populate: { shows: { name: true }, tags: { name: true }, media: { url: true, filename: true, alt: true } }, // url is computed from filename
+  populate: { shows: { name: true, slug: true }, tags: { name: true, slug: true }, media: { url: true, filename: true, alt: true } }, // url is computed from filename
   depth: 1,
 } as const;
 
