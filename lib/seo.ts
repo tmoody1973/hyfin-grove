@@ -94,3 +94,14 @@ export function articleJsonLd(p: ArticlePost, siteUrl: string): string {
 export const searchIndexAccess = {
   read: ({ req }: { req: { user?: unknown } }) => Boolean(req.user),
 };
+
+/** Home › … › page as schema.org BreadcrumbList, so search results can show the path instead of a bare address. */
+export function breadcrumbJsonLd(steps: Array<{ name: string; path: string }>, siteUrl: string): string {
+  const all = [{ name: "HYFIN", path: "/" }, ...steps];
+  const data = {
+    "@context": "https://schema.org",
+    "@type": "BreadcrumbList",
+    itemListElement: all.map((s, i) => ({ "@type": "ListItem", position: i + 1, name: s.name, item: `${siteUrl}${s.path}` })),
+  };
+  return JSON.stringify(data).replace(/</g, "\\u003c");
+}

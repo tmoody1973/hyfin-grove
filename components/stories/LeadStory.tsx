@@ -16,7 +16,7 @@ export function LeadStory({ card, cta = "Read the story", slice = false, eager =
         <MediaBox card={card} box="h-[260px] md:h-[380px]" sizes="(min-width: 1024px) 60vw, 100vw" eager={eager} />
       </Link>
       <div className="flex min-w-0 flex-[2_1_360px] flex-col gap-4">
-        {card.label && <Label text={card.label} />}
+        {card.label && <Label text={card.label} href={card.labelHref} />}
         <h2 data-title-size={size} data-text={slice ? card.title : undefined} className={`sg-fx ${slice ? "sg-slice " : ""}m-0 break-words font-display uppercase leading-none ${size === "long" ? "text-[clamp(24px,2.2vw,32px)]" : "text-[clamp(32px,3.6vw,52px)]"}`}>
           <Link href={card.href} transitionTypes={["nav-forward"]} className="hover:text-[#00ff9f]">
             {card.title}

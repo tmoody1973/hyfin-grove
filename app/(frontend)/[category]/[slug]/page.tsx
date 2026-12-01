@@ -2,6 +2,11 @@ import type { Metadata } from "next";
 import { ShareButton } from "@/components/pwa/ShareButton";
 import { SignupBox } from "@/components/newsletter/SignupBox";
 import Image from "next/image";
+import Link from "next/link";
+import config from "@payload-config";
+import { getPayload } from "payload";
+import { StoryCard } from "@/components/stories/StoryCard";
+import { getPostPage } from "@/lib/stories";
 import { permanentRedirect } from "next/navigation";
 import { PlayButton } from "@/components/player/PlayButton";
 import { ReadMarker } from "@/components/analytics/ReadMarker";
@@ -12,10 +17,10 @@ import type { BodyBlock } from "@/lib/cds/toPost";
 import { getPostBySlug, postPath } from "@/lib/posts";
 import { heroOpensBody } from "@/lib/heroFromBody";
 import { legacyOr404 } from "@/lib/legacy/legacyOr404";
-import { articleJsonLd, SITE_URL, storyMetadata } from "@/lib/seo";
+import { articleJsonLd, breadcrumbJsonLd, SITE_URL, storyMetadata } from "@/lib/seo";
 import { routeSlug } from "@/lib/legacy";
 import { CATEGORY_LABELS, isCategory } from "@/lib/taxonomy";
-import type { Media } from "@/payload-types";
+import type { Media, Show, Tag } from "@/payload-types";
 
 export async function generateMetadata({ params }: PageProps<"/[category]/[slug]">): Promise<Metadata> {
   const slug = routeSlug((await params).slug);
@@ -45,17 +50,35 @@ export default async function StoryPage({ params }: PageProps<"/[category]/[slug
       ? { url: post.cds.imageUrl, alt: post.cds.imageAlt || post.title, width: 1440, height: 810, caption: post.cds.imageCaption ?? null, credit: post.cds.imageCredit ?? null }
       : null);
   const href = postPath(post);
+  // Story links (2026-12-01): name the show and section as links, and end with more from the same show (else section).
+  const show = post.show && typeof post.show === "object" ? (post.show as Show) : null;
+  const tags = (post.tags ?? []).filter((t): t is Tag => typeof t === "object" && Boolean(t.slug));
+  const section = CATEGORY_LABELS[post.category];
+  const db = await getPayload({ config });
+  const fromShow = show ? await getPostPage(db, { showId: show.id, excludeIds: [post.id], page: 1, perPage: 3 }) : null;
+  // A show with no other stories yet (Sounds Abound has one) falls back to the section, so the story never ends empty.
+  const moreFromShow = Boolean(show && fromShow?.cards.length);
+  const more = moreFromShow ? fromShow! : await getPostPage(db, { category: post.category, excludeIds: [post.id], page: 1, perPage: 3 });
+  const crumbs = [{ name: section, path: `/${post.category}` }, ...(show ? [{ name: show.name, path: `/shows/${show.slug}` }] : []), { name: post.title, path: href }];
 
   return (
     <article>
       {/* NewsArticle data for search engines (lib/seo.ts); NPR copies redirected above, so this is HYFIN's or Radio Milwaukee's. */}
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: articleJsonLd(post as Parameters<typeof articleJsonLd>[0], SITE_URL) }} />
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: breadcrumbJsonLd(crumbs, SITE_URL) }} />
       <section className="px-[clamp(20px,4vw,60px)] pt-11">
         <div className="mx-auto flex max-w-[1320px] flex-col gap-[22px]">
           <div className="flex flex-wrap items-center gap-x-5 gap-y-2.5">
-            <span className="bg-[#0070ff] px-2 py-[3px] font-mono text-[11px] font-semibold uppercase tracking-[0.1em] text-black">
-              {CATEGORY_LABELS[post.category]}
-            </span>
+            <nav aria-label="Filed under" className="flex flex-wrap gap-2">
+              <Link href={`/${post.category}`} className="inline-flex min-h-6 items-center bg-[#0070ff] px-2 py-[3px] font-mono text-[11px] font-semibold uppercase tracking-[0.1em] text-black hover:bg-white">
+                {section}
+              </Link>
+              {show && (
+                <Link href={`/shows/${show.slug}`} className="inline-flex min-h-6 items-center border border-white px-2 py-[3px] font-mono text-[11px] font-semibold uppercase tracking-[0.1em] hover:bg-white hover:text-black">
+                  {show.name}
+                </Link>
+              )}
+            </nav>
             <span className="font-mono text-xs text-ink-soft">
               {dateLine(post.publishedAt)}
               {post.byline ? ` · By ${post.byline}` : ""}
@@ -102,6 +125,30 @@ export default async function StoryPage({ params }: PageProps<"/[category]/[slug
                 radiomilwaukee.org
               </a>
             </p>
+          )}
+          {tags.length > 0 && (
+            <nav aria-label="Tags" className="mt-10 flex max-w-[720px] flex-wrap gap-2">
+              {tags.map((t) => (
+                <Link key={t.id} href={`/tag/${t.slug}`} className="inline-flex min-h-11 items-center border border-white/50 px-3 font-mono text-xs uppercase tracking-[0.08em] hover:border-white hover:text-[#00ff9f]">
+                  #{t.name}
+                </Link>
+              ))}
+            </nav>
+          )}
+          {more.cards.length > 0 && (
+            <section aria-labelledby="more-heading" className="mt-14 border-t border-white pt-6">
+              <div className="flex flex-wrap items-baseline justify-between gap-3">
+                <h2 id="more-heading" className="m-0 font-display text-2xl uppercase leading-none">More from {moreFromShow ? show!.name : section}</h2>
+                <Link href={moreFromShow ? `/shows/${show!.slug}` : `/${post.category}`} className="font-mono text-xs uppercase tracking-[0.08em] underline underline-offset-4 hover:text-[#00ff9f]">
+                  {moreFromShow ? `All ${show!.name} stories` : `All ${section} stories`}
+                </Link>
+              </div>
+              <div className="mt-6 grid grid-cols-[repeat(auto-fit,minmax(min(260px,100%),1fr))] gap-6">
+                {more.cards.map((c) => (
+                  <StoryCard key={c.id} card={moreFromShow ? { ...c, label: null } : c} />
+                ))}
+              </div>
+            </section>
           )}
           {/* Newsletter (plan 14): someone who just finished a story is the likeliest to sign up. */}
           <aside aria-label="Newsletter" className="mt-14 flex max-w-[720px] flex-col gap-3 border-t border-white pt-6">
