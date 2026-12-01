@@ -26,6 +26,10 @@ const SERIES_MAP: Readonly<Record<string, ShowMapping>> = {
   "g-s921-8151": { category: "music", showSlug: "in-the-mix", showName: "In The Mix" },
   "g-s921-3487": { category: "music", showSlug: "la-alternativa", showName: "La Alternativa" },
   "g-s921-4638": { category: "music", showSlug: "rhythm-lab-radio", showName: "Rhythm Lab Radio" }, // Tarik, 2026-11-20
+  // Tarik, 2026-12-01: CDS stories in these two series arrived with no show. "New Music Monday" is a category
+  // collection; the broad "New Music" topic (g-s921-4166) is not mapped, since it also holds 88Nine's album lists.
+  "g-s921-18115": { category: "music", showSlug: "new-music-mondays", showName: "New Music Mondays" },
+  "g-s921-18893": { category: "music", showSlug: "sounds-abound", showName: "Sounds Abound" },
 };
 
 export const SCOPE_COLLECTION_IDS: readonly string[] = [HYFIN_TAG, ...Object.keys(SERIES_MAP)];

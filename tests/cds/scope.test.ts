@@ -6,8 +6,16 @@ describe("HYFIN CDS scope", () => {
     expect(isWordPressCopy("hyfin-440659")).toBe(true);
     expect(isWordPressCopy("g-s921-17816")).toBe(false);
   });
-  it("covers the HYFIN tag and the four HYFIN series, not DJ Takeover", () => {
-    expect([...SCOPE_COLLECTION_IDS].sort()).toEqual(["g-s921-13049", "g-s921-16131", "g-s921-3487", "g-s921-4638", "g-s921-8151"]);
+  it("covers the HYFIN tag and the six HYFIN series, not DJ Takeover", () => {
+    expect([...SCOPE_COLLECTION_IDS].sort()).toEqual(["g-s921-13049", "g-s921-16131", "g-s921-18115", "g-s921-18893", "g-s921-3487", "g-s921-4638", "g-s921-8151"]);
+  });
+  it("files New Music Monday and Sounds Abound under their shows (Tarik, 2026-12-01)", () => {
+    // Collections as CDS sent them on the Nov 23 and Nov 30 stories.
+    expect(mapByCollections(["g-s921-4166", "g-s921-16131", "g-s921-18115", "1177668263", "319418027"])).toEqual({ category: "music", showSlug: "new-music-mondays", showName: "New Music Mondays" });
+    expect(mapByCollections(["g-s921-16131", "g-s921-18893", "1238057270", "319418027"])).toEqual({ category: "music", showSlug: "sounds-abound", showName: "Sounds Abound" });
+  });
+  it("does not map the broad New Music topic (it also holds 88Nine's album lists)", () => {
+    expect(mapByCollections(["g-s921-4166", "g-s921-16131"])).toBeNull();
   });
   it("maps a series even when the HYFIN tag is also present", () => {
     expect(mapByCollections(["g-s921-16131", "g-s921-13049"])).toEqual({ category: "music", showSlug: "ladies-first", showName: "Ladies First" });
