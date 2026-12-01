@@ -13,6 +13,7 @@ import { toHostLite, toShowLite } from "@/lib/listen/directory";
 import { getAirings, type Airing } from "@/lib/listen/rmPlaylist";
 import { formatClock, formatDayKey, todayKey } from "@/lib/listen/time";
 import { getPostsByByline } from "@/lib/posts";
+import { shareImages } from "@/lib/seo";
 
 const DAY = 86_400_000;
 const RECENT_SETS = 3;
@@ -34,7 +35,15 @@ async function requestTime(): Promise<number> {
 export async function generateMetadata({ params }: PageProps<"/hosts/[slug]">): Promise<Metadata> {
   const found = await getHost((await params).slug);
   if (!found) return {};
-  return { title: found.host.name, description: found.host.bio?.split("\n")[0] ?? `${found.host.name} on HYFIN.`, alternates: { canonical: `/hosts/${found.host.slug}` } };
+  const { host } = found;
+  const description = host.bio?.split("\n")[0] ?? `${host.name} on HYFIN.`;
+  const photo = host.photo && typeof host.photo === "object" ? host.photo.url : null;
+  return {
+    title: host.name,
+    description,
+    alternates: { canonical: `/hosts/${host.slug}` },
+    openGraph: { siteName: "HYFIN", type: "profile", url: `/hosts/${host.slug}`, title: host.name, description, images: shareImages(photo, host.name) },
+  };
 }
 
 export default async function HostPage({ params }: PageProps<"/hosts/[slug]">) {

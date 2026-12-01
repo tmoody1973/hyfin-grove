@@ -128,7 +128,7 @@ export default async function HomePage() {
         </Suspense>
         {lead && (
           <div className="min-w-0 flex-[3_1_640px]">
-            <LeadStory card={lead} slice />
+            <LeadStory card={lead} slice eager />
           </div>
         )}
       </section>

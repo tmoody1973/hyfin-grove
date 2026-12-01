@@ -8,7 +8,7 @@ import { SignupBox } from "@/components/newsletter/SignupBox";
 import Link from "next/link";
 import { Archivo, Archivo_Black, IBM_Plex_Mono } from "next/font/google";
 import "./globals.css";
-import { SITE_URL } from "@/lib/seo";
+import { DEFAULT_SHARE_IMAGE, SITE_URL } from "@/lib/seo";
 import { PlayerBar } from "@/components/player/PlayerBar";
 import { PlayerProvider } from "@/components/player/PlayerProvider";
 import { SiteLogo } from "@/components/brand/SiteLogo";
@@ -24,6 +24,9 @@ export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
   title: { default: "HYFIN", template: "%s · HYFIN" },
   description: "HYFIN: Black music and culture from Radio Milwaukee.",
+  // Pages without their own picture share the HYFIN card (lib/seo.ts).
+  openGraph: { siteName: "HYFIN", type: "website", images: [DEFAULT_SHARE_IMAGE] },
+  twitter: { card: "summary_large_image" },
   // Installed on an iPhone (plan 15): full-screen, named HYFIN. The page runs under the status bar; the phone shell's
   // top bar pads env(safe-area-inset-top), the tab bar the home indicator.
   appleWebApp: { capable: true, title: "HYFIN", statusBarStyle: "black-translucent" },

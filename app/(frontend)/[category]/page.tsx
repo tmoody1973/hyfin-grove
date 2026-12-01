@@ -97,7 +97,7 @@ export default async function SectionPage({ params, searchParams }: PageProps<"/
 
       {lead && page === 1 && (
         <section aria-label="Lead story" className="border-t border-white pb-12 pt-6">
-          <LeadStory card={lead} />
+          <LeadStory card={lead} eager />
         </section>
       )}
 
