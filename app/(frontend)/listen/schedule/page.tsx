@@ -89,7 +89,7 @@ export default async function SchedulePage({ searchParams }: { searchParams: Pro
                     <Link href={`/hosts/${h.slug}`} className="group block">
                       {h.photoUrl ? (
                         // eslint-disable-next-line @next/next/no-img-element -- staff-uploaded host photos
-                        <img src={h.photoUrl} alt="" width={150} height={150} loading="lazy" className="aspect-square w-full border border-white/40 object-cover" />
+                        <img src={h.photoUrl} alt="" width={150} height={150} loading="lazy" style={{ objectPosition: h.photoPosition }} className="aspect-square w-full border border-white/40 object-cover" />
                       ) : (
                         <span aria-hidden="true" className="block aspect-square w-full border border-white/40 bg-[#1a1a1a]" />
                       )}

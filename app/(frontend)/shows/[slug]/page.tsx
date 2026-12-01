@@ -139,7 +139,7 @@ export default async function ShowPage({ params, searchParams }: PageProps<"/sho
               <Link href={`/hosts/${h.slug}`} className="group flex items-center gap-3">
                 {h.photoUrl ? (
                   // eslint-disable-next-line @next/next/no-img-element -- staff-uploaded host photo
-                  <img src={h.photoUrl} alt="" width={52} height={52} loading="lazy" className="size-[52px] border border-white/40 object-cover" />
+                  <img src={h.photoUrl} alt="" width={52} height={52} loading="lazy" style={{ objectPosition: h.photoPosition }} className="size-[52px] border border-white/40 object-cover" />
                 ) : (
                   <span aria-hidden="true" className="size-[52px] border border-white/40 bg-[#1a1a1a]" />
                 )}

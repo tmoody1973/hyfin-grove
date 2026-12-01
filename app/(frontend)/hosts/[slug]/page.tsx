@@ -70,7 +70,7 @@ export default async function HostPage({ params }: PageProps<"/hosts/[slug]">) {
       <div className="mt-6 grid gap-10 md:grid-cols-[320px_1fr]">
         {host.photoUrl ? (
           // eslint-disable-next-line @next/next/no-img-element -- staff-uploaded host photo
-          <img src={host.photoUrl} alt={host.name} width={320} height={320} className="aspect-square w-full border border-white object-cover" />
+          <img src={host.photoUrl} alt={host.name} width={320} height={320} style={{ objectPosition: host.photoPosition }} className="aspect-square w-full border border-white object-cover" />
         ) : (
           <span aria-hidden="true" className="block aspect-square w-full border border-white bg-[#1a1a1a]" />
         )}

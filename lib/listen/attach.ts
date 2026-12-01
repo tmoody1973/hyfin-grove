@@ -3,7 +3,8 @@ import type { Airing } from "./rmPlaylist";
 import { formatRange, weekdayOf } from "./time";
 
 export type ShowLite = { slug: string; name: string; cadenceProgramName: string | null; description: string | null; artworkUrl: string | null };
-export type HostLite = { slug: string; name: string; cadenceHostName: string | null; photoUrl: string | null };
+/** photoPosition: CSS object-position from the photo's focal point (lib/media/focal), for square crops. */
+export type HostLite = { slug: string; name: string; cadenceHostName: string | null; photoUrl: string | null; photoPosition?: string };
 type HostCard = { name: string; slug: string | null; photoUrl: string | null };
 export type ScheduledAiring = Airing & { show: ShowLite | null; hostCards: HostCard[]; artUrl: string | null; blurb: string | null };
 
