@@ -26,8 +26,17 @@ export function MediaBox({ card, box, sizes, eager = false }: { card: Card; box:
   );
 }
 
-export function Label({ text }: { text: string }) {
-  return <span className="self-start bg-[#0070ff] px-2 py-[3px] font-mono text-[11px] font-semibold uppercase tracking-[0.1em] text-black">{text}</span>;
+const CHIP = "self-start bg-[#0070ff] px-2 py-[3px] font-mono text-[11px] font-semibold uppercase tracking-[0.1em] text-black";
+
+/** The blue chip over a story: a link to its show or tag when it has one (24px tall at least, to tap on phones). */
+export function Label({ text, href }: { text: string; href?: string | null }) {
+  return href ? (
+    <Link href={href} className={`${CHIP} inline-flex min-h-6 items-center hover:bg-white`}>
+      {text}
+    </Link>
+  ) : (
+    <span className={CHIP}>{text}</span>
+  );
 }
 
 const BOX = { sm: "h-[120px]", md: "h-[190px]" } as const;
@@ -41,7 +50,7 @@ export function StoryCard({ card, size = "md" }: { card: Card; size?: "sm" | "md
       <Link href={card.href} transitionTypes={["nav-forward"]} tabIndex={-1} aria-hidden>
         <MediaBox card={card} box={BOX[size]} sizes="(min-width: 1024px) 25vw, (min-width: 640px) 50vw, 100vw" />
       </Link>
-      {card.label && <Label text={card.label} />}
+      {card.label && <Label text={card.label} href={card.labelHref} />}
       <h3 className={`m-0 break-words font-semibold leading-tight ${TITLE[size]}`}>
         <Link href={card.href} transitionTypes={["nav-forward"]} className="sg-hov inline-block hover:text-[#00ff9f]">
           {card.title}
