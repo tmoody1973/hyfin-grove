@@ -118,6 +118,11 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
                   Add an event · staff only
                 </Link>
               </p>
+              {/* Policies are Pages in Payload (staff edit them in Admin → Pages). */}
+              <p className="mt-2 flex flex-wrap gap-x-6 font-mono text-[11px] uppercase tracking-[0.1em] text-ink-soft">
+                <Link href="/privacy-policy" className="inline-flex min-h-11 items-center hover:text-[#00ff9f]">Privacy policy</Link>
+                <Link href="/terms-of-use" className="inline-flex min-h-11 items-center hover:text-[#00ff9f]">Terms of use</Link>
+              </p>
             </div>
           </footer>
           <MobileShell />
