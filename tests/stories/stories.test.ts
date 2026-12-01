@@ -53,7 +53,7 @@ function fakeDb(posts: Post[]) {
       const skip = new Set((notIn?.[1] ?? "").split(",").filter(Boolean).map(Number));
       const docs = (pin ? posts.filter((p) => p.id === Number(pin[1])) : posts).filter((p) => !skip.has(p.id));
       const limit = args.limit ?? 10;
-      return { docs: docs.slice(0, limit), page: args.page ?? 1, totalPages: Math.max(1, Math.ceil(docs.length / limit)) };
+      return { docs: docs.slice(0, limit), page: args.page ?? 1, totalPages: Math.max(1, Math.ceil(docs.length / limit)), totalDocs: docs.length };
     },
   };
 }
@@ -96,7 +96,7 @@ describe("getPostPage", () => {
   it("returns cards with the page and total pages, filtered by category and tag", async () => {
     const db = fakeDb([post({ id: 1 }), post({ id: 2 })]);
     const r = await getPostPage(db as never, { category: "music", tagSlug: "interviews", page: 2, perPage: 1 });
-    expect(r).toMatchObject({ page: 2, totalPages: 2 });
+    expect(r).toMatchObject({ page: 2, totalPages: 2, total: 2 });
     expect(r.cards[0].href).toBe("/music/a-story");
     const where = JSON.stringify(db.calls[0]);
     expect(where).toContain('"category":{"equals":"music"}');

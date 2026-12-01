@@ -84,7 +84,7 @@ const filterWhere = ({ category, tagSlug, showId, excludeIds }: PostFilter): Whe
 /** One page of stories, newest first, with the show, tags and hero image each card needs. */
 export async function getPostPage(db: Db, opts: PostFilter & { page: number; perPage: number }) {
   const r = await db.find({ collection: "posts", where: filterWhere(opts), sort: "-publishedAt", page: opts.page, limit: opts.perPage, ...CARD });
-  return { cards: r.docs.map(toCard), page: r.page ?? opts.page, totalPages: r.totalPages };
+  return { cards: r.docs.map(toCard), page: r.page ?? opts.page, totalPages: r.totalPages, total: r.totalDocs };
 }
 
 const hasImage: Where = { or: [{ heroImage: { exists: true } }, { "cds.imageUrl": { exists: true } }] };
