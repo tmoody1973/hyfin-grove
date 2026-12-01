@@ -8,9 +8,9 @@ export const LISTEN_MARKS = [5, 30] as const;
 const RESUME_GRACE_MS = 60_000;
 
 export type ListenSignal = { type: "start" } | { type: "milestone"; minutes: (typeof LISTEN_MARKS)[number] };
-export type ListenClock = { active: boolean; playingSince: number | null; stoppedAt: number | null; playedMs: number; marked: readonly number[] };
+export type ListenClock = { active: boolean; playingSince: number | null; stoppedAt: number | null; playedMs: number; reportedMs: number; marked: readonly number[] };
 
-export const newListenClock = (): ListenClock => ({ active: false, playingSince: null, stoppedAt: null, playedMs: 0, marked: [] });
+export const newListenClock = (): ListenClock => ({ active: false, playingSince: null, stoppedAt: null, playedMs: 0, reportedMs: 0, marked: [] });
 
 function marks(clock: ListenClock, playedMs: number): [ListenClock, ListenSignal[]] {
   const due = LISTEN_MARKS.filter((m) => playedMs >= m * 60_000 && !clock.marked.includes(m));
@@ -23,10 +23,20 @@ export function listenStep(clock: ListenClock, event: "playing" | "stopped" | "t
     const continues = clock.active && clock.stoppedAt !== null && now - clock.stoppedAt <= RESUME_GRACE_MS;
     return continues
       ? [{ ...clock, playingSince: now, stoppedAt: null }, []]
-      : [{ active: true, playingSince: now, stoppedAt: null, playedMs: 0, marked: [] }, [{ type: "start" }]];
+      : [{ active: true, playingSince: now, stoppedAt: null, playedMs: 0, reportedMs: 0, marked: [] }, [{ type: "start" }]];
   }
   if (clock.playingSince === null) return [clock, []];
   const played = clock.playedMs + (now - clock.playingSince);
   if (event === "stopped") return marks({ ...clock, playingSince: null, stoppedAt: now, playedMs: played }, played);
   return marks(clock, played);
+}
+
+/**
+ * Listen End (decision 022): the minutes played since the last report, to one decimal, including a stretch still
+ * playing. Summed per show, it's listening time by show. The player reports on every stop, show change and page close,
+ * so nothing is lost when a new listen resets the count.
+ */
+export function listenFlush(clock: ListenClock, now: number): [ListenClock, number] {
+  const played = clock.playedMs + (clock.playingSince === null ? 0 : now - clock.playingSince);
+  return [{ ...clock, reportedMs: played }, Math.round((played - clock.reportedMs) / 6_000) / 10];
 }

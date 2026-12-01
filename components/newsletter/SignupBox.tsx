@@ -1,11 +1,12 @@
 "use client";
 
-import { useActionState, useId } from "react";
+import { useActionState, useEffect, useId } from "react";
 import { subscribe, type SignupState } from "@/app/(frontend)/newsletter/actions";
 import { Turnstile } from "@/components/forms/Turnstile";
 import { UtmFields } from "./UtmFields";
 import { HONEYPOT } from "@/lib/forms/submit";
 import type { Placement } from "@/lib/newsletter/mailchimp";
+import { trackGa } from "@/lib/analytics/ga";
 
 const LABEL = "font-mono text-[11px] uppercase tracking-[0.12em]";
 const INPUT = "h-[52px] min-w-0 border border-white bg-black px-3.5 font-mono text-base text-white focus:border-[#00ff9f] focus:outline-none";
@@ -17,6 +18,11 @@ const INPUT = "h-[52px] min-w-0 border border-white bg-black px-3.5 font-mono te
 export function SignupBox({ placement, withName = false, button = "Subscribe", accent = "#ffffff" }: { placement: Placement; withName?: boolean; button?: string; accent?: string }) {
   const [state, action, pending] = useActionState<SignupState, FormData>(subscribe, { status: "idle" });
   const id = useId();
+  const doneKind = state.status === "done" ? state.kind : null;
+  useEffect(() => {
+    // GA's copy of the conversion Vercel records on the server (decision 022)
+    if (doneKind) trackGa("Newsletter Signup", { from: placement, result: doneKind === "pending" ? "new" : doneKind === "already" ? "already" : "resubscribe" });
+  }, [doneKind, placement]);
   if (state.status === "done") {
     return (
       <p role="status" className="m-0 border border-[#00ff9f] p-4 text-[17px]">

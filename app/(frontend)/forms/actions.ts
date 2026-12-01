@@ -13,7 +13,7 @@ import { verifyTurnstile } from "@/lib/forms/turnstile";
 export type FormState =
   | { status: "idle" }
   | { status: "error"; at: number; message?: string; errors?: Record<string, string>; values?: Record<string, string> }
-  | { status: "sent" };
+  | { status: "sent"; form?: string }; // form: its title, for analytics; absent for a bot caught by the decoy
 
 const allow = createRateLimiter(5, 60_000);
 
@@ -56,5 +56,5 @@ export async function submitForm(_prev: FormState, fd: FormData): Promise<FormSt
   after(() => trackServer("Form Submitted", { form: submitted }, h)); // decision 021
   const url = form.confirmationType === "redirect" ? form.redirect?.url : null;
   if (url && /^(\/(?!\/)|https:\/\/)/.test(url)) redirect(url);
-  return { status: "sent" };
+  return { status: "sent", form: submitted };
 }
