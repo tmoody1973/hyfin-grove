@@ -11,11 +11,12 @@ export function metaLine(card: Pick<Card, "byline" | "publishedAt">): string | n
 }
 
 /** The card's picture box: the image, or a placeholder of exactly the same size. */
-export function MediaBox({ card, box, sizes }: { card: Card; box: string; sizes: string }) {
+/** `eager`: the page's main picture (its Largest Contentful Paint), fetched first instead of lazily. */
+export function MediaBox({ card, box, sizes, eager = false }: { card: Card; box: string; sizes: string; eager?: boolean }) {
   return (
     <span data-media-box={box} className={`sg-frame relative block w-full overflow-hidden border border-white bg-paper-deep ${box}`}>
       {card.imageUrl ? (
-        <Image src={card.imageUrl} alt={card.imageAlt} fill sizes={sizes} className="object-cover" />
+        <Image src={card.imageUrl} alt={card.imageAlt} fill sizes={sizes} className="object-cover" {...(eager ? { loading: "eager" as const, fetchPriority: "high" as const } : {})} />
       ) : (
         <span aria-hidden className="absolute bottom-3 left-3 font-display text-lg uppercase text-white/25">
           HYFIN

@@ -15,6 +15,7 @@ import { episodesFor } from "@/lib/listen/episodes";
 import { getAirings, getPlays } from "@/lib/listen/rmPlaylist";
 import { formatDayKey, formatRange, todayKey } from "@/lib/listen/time";
 import { getPostsByShow } from "@/lib/posts";
+import { shareImages } from "@/lib/seo";
 import type { Host } from "@/payload-types";
 
 const DAY = 86_400_000;
@@ -33,7 +34,13 @@ async function requestTime(): Promise<number> {
 export async function generateMetadata({ params }: PageProps<"/shows/[slug]">): Promise<Metadata> {
   const show = await getShow((await params).slug);
   if (!show) return {};
-  return { title: show.name, description: show.description ?? undefined, alternates: { canonical: `/shows/${show.slug}` } };
+  const artwork = show.artwork && typeof show.artwork === "object" ? show.artwork.url : null;
+  return {
+    title: show.name,
+    description: show.description ?? undefined,
+    alternates: { canonical: `/shows/${show.slug}` },
+    openGraph: { siteName: "HYFIN", type: "website", url: `/shows/${show.slug}`, title: show.name, description: show.description ?? undefined, images: shareImages(artwork, show.name) },
+  };
 }
 
 export default async function ShowPage({ params, searchParams }: PageProps<"/shows/[slug]">) {

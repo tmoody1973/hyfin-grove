@@ -1,5 +1,6 @@
 import { withPayload } from "@payloadcms/next/withPayload";
 import type { NextConfig } from "next";
+import { NOINDEX_OFF_DOMAIN } from "./lib/seoHosts";
 
 const nextConfig: NextConfig = {
   // The staff quick-add form posts an event photo (shrunk to 2,000 px in the browser) through a server action.
@@ -23,6 +24,7 @@ const nextConfig: NextConfig = {
       { key: "Content-Security-Policy", value: "default-src 'self'; script-src 'self'" },
     ];
     return [
+      NOINDEX_OFF_DOMAIN, // only hyfin.org is indexable (lib/seoHosts.ts)
       { source: "/sw.js", headers: sw },
       { source: "/sw-rules.js", headers: sw },
     ];

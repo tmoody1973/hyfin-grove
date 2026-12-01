@@ -12,7 +12,7 @@ import type { BodyBlock } from "@/lib/cds/toPost";
 import { getPostBySlug, postPath } from "@/lib/posts";
 import { heroOpensBody } from "@/lib/heroFromBody";
 import { legacyOr404 } from "@/lib/legacy/legacyOr404";
-import { storyMetadata } from "@/lib/seo";
+import { articleJsonLd, SITE_URL, storyMetadata } from "@/lib/seo";
 import { routeSlug } from "@/lib/legacy";
 import { CATEGORY_LABELS, isCategory } from "@/lib/taxonomy";
 import type { Media } from "@/payload-types";
@@ -48,6 +48,8 @@ export default async function StoryPage({ params }: PageProps<"/[category]/[slug
 
   return (
     <article>
+      {/* NewsArticle data for search engines (lib/seo.ts); NPR copies redirected above, so this is HYFIN's or Radio Milwaukee's. */}
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: articleJsonLd(post as Parameters<typeof articleJsonLd>[0], SITE_URL) }} />
       <section className="px-[clamp(20px,4vw,60px)] pt-11">
         <div className="mx-auto flex max-w-[1320px] flex-col gap-[22px]">
           <div className="flex flex-wrap items-center gap-x-5 gap-y-2.5">
