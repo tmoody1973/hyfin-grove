@@ -10,3 +10,14 @@ export const NOINDEX_OFF_DOMAIN = {
   missing: [{ type: "host" as const, value: CANONICAL_HOST }],
   headers: [{ key: "X-Robots-Tag", value: "noindex" }],
 };
+
+const CANONICAL = new RegExp(`^${CANONICAL_HOST}$`, "i");
+
+/** True only on the real site, hyfin.org or www.hyfin.org (the same rule as the noindex header). */
+export const isCanonicalHost = (hostname: string): boolean => CANONICAL.test(hostname);
+
+/**
+ * Google Analytics 4: the hyfin.org web stream in property 304846646, the same one the WordPress site used, so
+ * history continues through the switch (GA migration plan, 2026-12-01). Public by design: it ships in the page.
+ */
+export const GA4_MEASUREMENT_ID = "G-73WVCRFR02";

@@ -1,5 +1,6 @@
 import type { Metadata, Viewport } from "next";
 import { ServiceWorker } from "@/components/pwa/ServiceWorker";
+import { GoogleAnalyticsTag } from "@/components/analytics/GoogleAnalyticsTag";
 import { SiteAnalytics } from "@/components/analytics/SiteAnalytics";
 import { MobileShell } from "@/components/mobile/MobileShell";
 import { TopBar } from "@/components/mobile/TopBar";
@@ -122,6 +123,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
           <MobileShell />
           <ServiceWorker />
           <SiteAnalytics />
+          <GoogleAnalyticsTag />
         </PlayerProvider>
       </body>
     </html>
