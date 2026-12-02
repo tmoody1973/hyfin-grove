@@ -9,6 +9,7 @@ import path from "node:path";
 import config from "@payload-config";
 import { getPayload, type Payload } from "payload";
 import { normalizeName } from "@/lib/listen/attach";
+import { findMediaBySourceUrl, uploadMediaFromUrl } from "@/lib/media/fromUrl";
 import { planSeed } from "@/lib/listen/seedPlan";
 import { profileFromHtml, profileLinks } from "@/lib/listen/staffPage";
 
@@ -30,17 +31,15 @@ async function text(url: string): Promise<string> {
 }
 
 async function uploadOnce(payload: Payload, url: string, alt: string): Promise<number> {
-  const { docs } = await payload.find({ collection: "media", where: { sourceUrl: { equals: url } }, limit: 1, depth: 0 });
-  if (docs[0]) return docs[0].id;
-  const res = await fetch(url, { signal: AbortSignal.timeout(30_000) });
-  if (!res.ok) throw new Error(`photo HTTP ${res.status}`);
-  const data = Buffer.from(await res.arrayBuffer());
-  const doc = await payload.create({
-    collection: "media",
-    data: { alt, sourceUrl: url },
-    file: { data, mimetype: res.headers.get("content-type") ?? "image/jpeg", name: `${alt.toLowerCase().replace(/\W+/g, "-")}.jpg`, size: data.length },
+  const existing = await findMediaBySourceUrl(payload, url);
+  if (existing !== null) return existing;
+  return uploadMediaFromUrl(payload, url, {
+    alt,
+    timeoutMs: 30_000,
+    name: () => `${alt.toLowerCase().replace(/\W+/g, "-")}.jpg`,
+    fallbackMimetype: "image/jpeg",
+    httpErrorPrefix: "photo ",
   });
-  return doc.id;
 }
 
 // Every HYFIN program in Cadence, including the lineup that starts 2026-11-27 (no login needed).
