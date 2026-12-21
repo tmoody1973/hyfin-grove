@@ -1,0 +1,22 @@
+# Weekly update PRs. CI (ci.yml) runs on each one; merge only when it is green.
+# Security fixes open their own PRs right away (turn on "Dependabot security updates" in the repo's settings).
+version: 2
+updates:
+  # "npm" is also the name Dependabot uses for pnpm projects.
+  - package-ecosystem: "npm"
+    directory: "/"
+    schedule:
+      interval: "weekly"
+    open-pull-requests-limit: 5
+    groups:
+      # One PR for all the small updates, so the review is one pass. Major versions come as separate PRs.
+      minor-and-patch:
+        applies-to: version-updates
+        update-types:
+          - "minor"
+          - "patch"
+
+  - package-ecosystem: "github-actions"
+    directory: "/"
+    schedule:
+      interval: "weekly"
