@@ -72,7 +72,7 @@ jobs:
       # e2e/analytics.spec.ts runs on previews only, so its test page views never count as production audience.
       DEPLOY_ENV: ${{ github.event.deployment.environment }}
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         with:
           ref: ${{ github.event.deployment.sha }}
       - uses: pnpm/action-setup@v4
