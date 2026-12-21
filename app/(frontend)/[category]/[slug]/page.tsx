@@ -22,6 +22,13 @@ import { routeSlug } from "@/lib/legacy";
 import { CATEGORY_LABELS, isCategory } from "@/lib/taxonomy";
 import type { Media, Show, Tag } from "@/payload-types";
 
+// Cached at the edge for 5 minutes, so a crawler hitting stories costs one render per story per window, not one per
+// request (2026-12-19: a bot made ~17 uncached renders a second). Saving a story refreshes its page at once
+// (lib/revalidateStory.ts). The empty list is what lets Next cache paths it first meets at request time, and keeps the
+// build from needing a database (Next docs: generateStaticParams, "all paths at runtime").
+export const revalidate = 300;
+export const generateStaticParams = () => [];
+
 export async function generateMetadata({ params }: PageProps<"/[category]/[slug]">): Promise<Metadata> {
   const slug = routeSlug((await params).slug);
   const post = slug ? await getPostBySlug(slug) : null;

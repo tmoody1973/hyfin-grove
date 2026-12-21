@@ -3,6 +3,7 @@ import { fillHeroFromBody } from "@/lib/heroFromBody";
 import { cdsLocked } from "../lib/cds/fieldAccess";
 import { canonicalSlug } from "../lib/legacy";
 import { stampReview } from "../lib/reviewRules";
+import { refreshStoryPages } from "../lib/revalidateStory";
 import { previewUrl } from "../lib/seo";
 import { CATEGORIES, CATEGORY_LABELS } from "../lib/taxonomy";
 
@@ -20,6 +21,19 @@ export const Posts: CollectionConfig = {
     beforeChange: [
       ({ data, originalDoc, req }) => stampReview(data, originalDoc, Boolean(req.user), new Date().toISOString()),
       ({ data, originalDoc }) => fillHeroFromBody(data, originalDoc),
+    ],
+    // Story pages are cached; an edit, a new story (which clears a cached "not found") or a delete refreshes its page.
+    afterChange: [
+      ({ doc, previousDoc }) => {
+        refreshStoryPages(doc, previousDoc);
+        return doc;
+      },
+    ],
+    afterDelete: [
+      ({ doc }) => {
+        refreshStoryPages(doc);
+        return doc;
+      },
     ],
   },
   fields: [
